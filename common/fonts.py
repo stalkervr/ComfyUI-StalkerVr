@@ -1,5 +1,3 @@
-# nodes/utils/fonts.py
-
 import sys
 import os
 import subprocess

@@ -26,7 +26,7 @@ coverage.xml
 *~
 
 # Secrets (CRITICAL)
-data/secrets.yaml
+config/secrets.yaml
 data/.env
 
 # OS

@@ -77,4 +77,11 @@
   - New `metadata` output: JSON structure `{instructions, request, response}` ready for embedding into image/video metadata.
   - `used_handler` log line revealing the actual handler when `handler_type=auto`.
   - Version-agnostic handler initialization (tries both `mmproj_path` and `clip_model_path` for old/new llama-cpp-python).
-  - Auto-handler detection (Qwen3-VL, Qwen3.5, Gemma4, LLaVA 1.5/1.6, MiniCPM), file-based system prompt management, `
+  - Auto-handler detection (Qwen3-VL, Qwen3.5, Gemma4, LLaVA 1.5/1.6, MiniCPM), file-based system prompt management, response cleaning (thinking tags, code fences, bullet prefixes), and structured `START`/`DONE` logging with token throughput.
+
+### 🧹 Removed - Dead Code Cleanup
+- **LlamaCppTextGeneratorV3**: Removed the unregistered `nodes/llm/llama_cpp_text_generator_v3.py` prototype. It was never exposed in `NODE_CLASS_MAPPINGS` and duplicated the production `LlamaCppTextGenerator` (which keeps using the shared `llama_cpp_worker.py` subprocess).
+- **Metadata Cache frontend extension**: Removed `web/metadata_cache.js`. It POSTed to `/stalker/metadata_cache`, which has no server route on the Python side, so every call failed with 404. `json_builder.js` and `string_builder.js` remain.
+- **Empty `nodes/io` package**: Removed the leftover `nodes/io/__init__.py`; the `/IO` category nodes (`FormatDatePath`, `FileSavePath`) live in `nodes/utils/`.
+- **Stale module headers**: Fixed outdated `# nodes/utils/...` path comments in `common/__init__.py` and `common/fonts.py`.
+- **Secrets ignore path**: `.gitignore` now ignores `config/secrets.yaml` (the path actually loaded by `ConfigManager`) instead of the unused `data/secrets.yaml`.
