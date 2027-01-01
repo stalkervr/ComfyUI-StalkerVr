@@ -33,7 +33,7 @@ class CalculateFrameCount:
     RETURN_TYPES = ("INT",)
     RETURN_NAMES = ("frame_count",)
     FUNCTION = "calculate"
-    CATEGORY = f"{CATEGORY_PREFIX}/WanVideo"
+    CATEGORY = f"{CATEGORY_PREFIX}/Utils"
 
     def calculate(self, duration_seconds: int, fps: int) -> tuple[int]:
         """Calculates frame count with +1 offset for inclusive range."""
