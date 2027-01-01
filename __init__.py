@@ -17,13 +17,6 @@ from .nodes.lora.lora_loader import (
     LoraApplyModelOnly
 )
 
-from .nodes.wan_video.wan_video_lora_civitai_downloader import WanVideoLoraCivitAIDownloader
-from .nodes.wan_video.wan_video_lora_pair_creator import WanVideoLoraPairCreator
-from .nodes.wan_video.wan_video_enhance_motion_advanced_kj import WanVideoEnhanceMotionAdvancedKJ
-from .nodes.wan_video.wan_video_enhance_motion_advanced import WanVideoEnhanceMotionAdvanced
-from .nodes.wan_video.wan_video_lora_pair_select import WanVideoLoraPairSelect
-from .nodes.wan_video.wan_video_calculate_frame_count import CalculateFrameCount
-
 from .nodes.json.json_field_value_extractor import JsonFieldValueExtractor
 from .nodes.json.json_field_remover import JsonFieldRemover
 from .nodes.json.json_field_replace_extend import JsonFieldReplaceExtend
@@ -77,6 +70,7 @@ from .nodes.text.text_wrapper_batch import TextWrapperBatch
 from .nodes.utils.logger import Logger
 from .nodes.utils.switch_any import SwitchAny
 from .nodes.utils.current_date_time import CurrentDateTime
+from .nodes.utils.calculate_frame_count import CalculateFrameCount
 from .nodes.utils.format_date_path import FormatDatePath
 from .nodes.utils.file_save_path import FileSavePath
 from .nodes.utils.get_file_name import FileNameExtractor
@@ -92,12 +86,6 @@ from .nodes.llm.llama_cpp_text_generator import LlamaCppTextGenerator
 
 
 NODE_CLASS_MAPPINGS = {
-    "WanVideoLoraCivitAIDownloader": WanVideoLoraCivitAIDownloader,
-    "WanVideoLoraPairCreator": WanVideoLoraPairCreator,
-    "WanVideoEnhanceMotionAdvancedKJ": WanVideoEnhanceMotionAdvancedKJ,
-    "WanVideoEnhanceMotionAdvanced": WanVideoEnhanceMotionAdvanced,
-    "WanVideoLoraPairSelect": WanVideoLoraPairSelect,
-
     "LoraSelect": LoraSelect,
     "LoraApply": LoraApply,
     "LoraSelectBatch": LoraSelectBatch,
@@ -168,12 +156,6 @@ NODE_CLASS_MAPPINGS = {
 
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "WanVideoLoraCivitAIDownloader": "WanVideo LoraCivitAIDownloader",
-    "WanVideoLoraPairCreator": "WanVideo LoraPairCreator",
-    "WanVideoEnhanceMotionAdvancedKJ": "WanVideo EnhanceMotionAdvancedKJ",
-    "WanVideoEnhanceMotionAdvanced": "WanVideo EnhanceMotionAdvanced",
-    "WanVideoLoraPairSelect": "WanVideo LoraPairSelect",
-
     "LoraSelect": "LoRA Select",
     "LoraApply": "LoRA Apply",
     "LoraSelectBatch": "LoRA Select Batch",
