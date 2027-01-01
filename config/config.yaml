@@ -18,7 +18,6 @@ logging:
     LoraApply: true
     LoraApplyModelOnly: true
     LlamaPresetLoader: true
-    WanVideoEnhanceMotionAdvancedKJ: true
     ImageSaveWithMetadata: true
     ImagesLoadWithMetadataList: true
     ImagesLoadWithMetadata: true
