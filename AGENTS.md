@@ -6,12 +6,13 @@ ComfyUI-StalkerVr — набор кастомных нод для ComfyUI.
 
 Основные группы функциональности:
 - LLM и llama.cpp / GGUF;
-- Wan 2.2 и видео-LoRA;
+- LoRA;
 - JSON и строковые операции;
 - обработка текста;
 - изображения и метаданные;
 - геометрия;
 - водяные знаки;
+- YAML-промпты;
 - утилиты файлов, путей и дат.
 
 Проект устанавливается непосредственно в:
@@ -173,11 +174,10 @@ ComfyUI-StalkerVr — набор кастомных нод для ComfyUI.
 
 Подтверждённые примеры, которые не трогай без отдельного решения:
 
-- дублирование `_sanitize_filename` и `_parse_trigger_words` в `nodes/wan_video/wan_video_lora_pair_creator.py` и `nodes/wan_video/wan_video_lora_civitai_downloader.py`;
 - собственное преобразование tensor → PIL в `nodes/llm/llama_cpp_text_generator.py` при наличии `tensor2pil` в `common/images.py`;
-- отсутствие docstring у 14 классов в `nodes/`.
+- отсутствие docstring у 12 классов в `nodes/` (подтверждено AST-обходом `nodes/`).
 
-Не удаляй побочные эффекты регистрации папок в `common/constants.py` (`folder_paths.add_model_folder_path` и `os.makedirs` на уровне модуля) без отдельного решения по регистрации папок ComfyUI: их отключение сделает `loras/wan_loras` недоступным для path resolver и сломает существующие графы.
+Побочные эффекты регистрации папок ComfyUI в `common/constants.py` (`folder_paths.add_model_folder_path` и `os.makedirs` на уровне модуля) уже удалены в Issue #9: сейчас файл содержит только `CATEGORY_PREFIX`. Не возвращай их без отдельного решения по регистрации папок ComfyUI и не добавляй новых побочных эффектов при импорте.
 
 Замеченную постороннюю проблему оформляй как отдельный Issue и сообщай о ней пользователю отдельно.
 
@@ -260,15 +260,15 @@ Python и JavaScript используют общий протокол имён �
 
 Не предполагай, что API другой версии ComfyUI доступно в текущей. Отличия между версиями ломают ноды молча, если импорт закрыт `try/except ImportError`.
 
-`PromptServer` находится в модуле `server` корневого каталога ComfyUI, а не в `comfy.server`. Импортируй его как `from server import PromptServer`. В ComfyUI 0.50.0 модуль `comfy.server` отсутствует (проверено: `ModuleNotFoundError`). Этот несуществующий импорт уже используется в `nodes/wan_video/wan_video_lora_pair_select.py` как подтверждённый дефект — не копируй его в новый код и не исправляй без отдельного Issue.
+`PromptServer` находится в модуле `server` корневого каталога ComfyUI, а не в `comfy.server`. Импортируй его как `from server import PromptServer`. В ComfyUI 0.50.0 модуль `comfy.server` отсутствует (проверено: `ModuleNotFoundError`). Такой импорт уже встречался в проекте (в Wan-ноде, удалённой в Issue #9) как подтверждённый дефект — не копируй его в новый код.
 
 Разрешённые импорты хоста (подтверждены для ComfyUI 0.50.0):
 
 - `folder_paths` — разрешение путей и списки файлов моделей;
 - `comfy.utils` — загрузка torch-файлов (`nodes/lora/lora_loader.py`);
 - `comfy.sd` — применение LoRA (`nodes/lora/lora_loader.py`);
-- `comfy.model_management` — устройства и память (`nodes/wan_video/wan_video_enhance_motion_advanced_kj.py`);
-- `server` — `PromptServer.instance.send_progress_text` для сообщений UI.
+- `comfy.model_management` — устройства и память (проверочный импорт в ComfyUI 0.50.0 успешен; в текущем коде проекта не используется);
+- `server` — `PromptServer.instance.send_progress_text` для сообщений UI (проверочный импорт `server` в ComfyUI 0.50.0 успешен; в текущем коде проекта `PromptServer` не используется).
 
 Любой другой импорт из кода ComfyUI требует предварительной проверки наличия в текущей версии.
 
@@ -342,7 +342,7 @@ Python и JavaScript используют общий протокол имён �
 
 Подтверждённые нарушения, которые уже есть в коде: 7 голых `except` (`nodes/llm/llama_cpp_worker.py` — 4, `common/fonts.py` — 2, `nodes/production/save_video_with_metadata.py` — 1), несколько `except ...: pass` и полное сокрытие ошибок загрузки LoRA в `nodes/lora/lora_loader.py`. Не исправляй их в рамках несвязанной задачи (см. «Подтверждённый технический долг»).
 
-Если нода возвращает ошибку строкой в результате (так сделано в LLM- и Wan-нодах), сохраняй этот интерфейс: формат строки и позиция выхода — часть контракта существующих workflows.
+Если нода возвращает ошибку строкой в результате (так сделано в LLM-нодах), сохраняй этот интерфейс: формат строки и позиция выхода — часть контракта существующих workflows.
 
 ## 8. Тестирование
 
