@@ -1,6 +1,6 @@
 # ComfyUI-StalkerVr
 
-A versatile collection of custom nodes for ComfyUI, designed to streamline complex workflows and enhance productivity. This package provides a structured toolkit for asset management, model handling, and batch processing, featuring centralized configuration, secure API key management, and intelligent logging. Built with modularity in mind, it serves as a scalable foundation for efficient and maintainable ComfyUI workflows.
+A versatile collection of custom nodes for ComfyUI, designed to streamline complex workflows and enhance productivity. This package provides a structured toolkit for asset management, model handling, and batch processing, featuring centralized configuration and intelligent logging. Built with modularity in mind, it serves as a scalable foundation for efficient and maintainable ComfyUI workflows.
 
 ## 📦 Installation
 
