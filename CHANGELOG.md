@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### 🗑️ Removed - Wan 2.2 Ecosystem (Issue #9)
+- **Wan Video Lora CivitAI Downloader**, **Wan Video LoRA Pair Creator**, **Wan Video LoRA Pair Select**, **Wan Video Enhance Motion Advanced KJ**, **Wan Video Enhance Motion Advanced**: the Wan 2.2 model is no longer used, so every Wan node implementation and its registry entry was removed.
+- **Wan LoRA folder registration**: `loras/wan_loras` is no longer registered with the ComfyUI path resolver and is no longer created on import (`common/constants.py`). Files already present under `models/loras/wan_loras/` are left untouched.
+- **CivitAI API key**: the `civitai:` block was removed from `config/secrets.yaml.example`, the API key setup section was removed from the README, and the `WanVideoEnhanceMotionAdvancedKJ` entry was removed from the `config/config.yaml` logging list.
+- **Calculate Frame Count**: kept as a general-purpose utility, moved to `nodes/utils/calculate_frame_count.py` and re-categorised under `Utils`. The registered node name `CalculateFrameCount` is unchanged, so existing workflows keep working.
+
 ### ✨ Added - Wan 2.2 Ecosystem
 - **Wan Video Lora CivitAI Downloader**: Fetches paired high/low noise LoRAs with auto-metadata generation and skip-if-exists caching.
 - **Wan Video LoRA Pair Creator**: Converts existing LoRAs into structured Wan pairs with `lora.json` and overwrite protection.
