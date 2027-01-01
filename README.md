@@ -972,16 +972,18 @@ Scans a directory for text files and loads their content. Offers two modes: read
 
 #### ✨ Key Features
 - **Directory Scanning:** Automatically finds all files with the selected extension in a target folder.
+- **Markdown Support:** `.md` files are loaded like any other text file.
 - **Sorting Options:** Process files by name or modification date to maintain order.
 - **Flat List Mode:** In `split` mode, combines contents of all files into one continuous list of prompts/entries.
 - **Per-File Mode:** In `single` mode, returns a list where each item represents one full file.
+- **Source File Names:** The second output returns the name of the file each item came from, aligned element by element with the content list.
 - **Error Resilience:** Skips unreadable files without breaking the workflow.
 
 #### 📥 Input Parameters
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `directory_path` | STRING | Path to the folder containing text files. |
-| `extension` | COMBO | File extension to search for (`.txt`, `.json`, etc.). |
+| `extension` | COMBO | File extension to search for (`.txt`, `.json`, `.info`, `.meta`, `.log`, `.md`). |
 | `mode` | COMBO | `single`: one string per file. `split`: split all content by separator. |
 | `sort_by` | COMBO | Sort files by `name` or `date`. |
 | `separator` | STRING | Delimiter used for splitting in `split` mode (Default: `\n--\n`). |
@@ -990,6 +992,19 @@ Scans a directory for text files and loads their content. Offers two modes: read
 | Output | Type | Description |
 |--------|------|-------------|
 | `text` | STRING | List of loaded strings. Count depends on mode and file contents. |
+| `file_name` | STRING | Parallel list of source file names (repeated per item in `split` mode). |
+
+#### 🔸 Variant: Text LoadFromDirectory (List)
+The same loading rules, but every input is treated as a single value and the node has no `OUTPUT_IS_LIST`, so an extra input selects what is returned.
+
+| Extra input | Type | Description |
+|-------------|------|-------------|
+| `index` | INT | `0`-based entry to return. Keep `-1` to return both outputs as full lists (default, historical behaviour). |
+
+- `index = -1`: both outputs are lists with one element per loaded entry.
+- `index >= 0`: both outputs are plain strings — content and file name of the selected entry.
+- The index counts loaded entries, so in `split` mode it addresses a separator-delimited part rather than a whole file.
+- An index outside the loaded range raises an error instead of returning empty output.
 
 ---
 
