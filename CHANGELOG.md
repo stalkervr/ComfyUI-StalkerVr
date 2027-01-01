@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### ✨ Added - Text Directory Loaders (Issue #11)
+- **Markdown support**: `Text LoadFromDirectory` and `Text LoadFromDirectory (List)` now also load `.md` files; the `extension` list is `.txt`, `.json`, `.info`, `.meta`, `.log`, `.md`.
+- **`file_name` output**: both nodes return a second `STRING` output with the source file name of every loaded item, aligned element by element with `text` (the name is repeated for each part in `split` mode). Added at the end of `RETURN_TYPES`, so existing links keep working.
+- **`index` input for the List variant**: `Text LoadFromDirectory (List)` gained an optional `index` input. `-1` (default) keeps the previous list behaviour; `index >= 0` returns the content and file name of one entry. An out-of-range index raises an error instead of returning empty output.
+- **Tests**: added `tests/test_text_directory_loaders.py` covering extension handling, name/content alignment, `split` mode and index selection.
+
 ### 🗑️ Removed - Wan 2.2 Ecosystem (Issue #9)
 - **Wan Video Lora CivitAI Downloader**, **Wan Video LoRA Pair Creator**, **Wan Video LoRA Pair Select**, **Wan Video Enhance Motion Advanced KJ**, **Wan Video Enhance Motion Advanced**: the Wan 2.2 model is no longer used, so every Wan node implementation and its registry entry was removed.
 - **Wan LoRA folder registration**: `loras/wan_loras` is no longer registered with the ComfyUI path resolver and is no longer created on import (`common/constants.py`). Files already present under `models/loras/wan_loras/` are left untouched.
