@@ -44,7 +44,6 @@ from .nodes.image.image_get_size import ImageGetSize
 from .nodes.image.image_desired_resolution import ImageDesiredResolution
 from .nodes.image.image_resolution_calculator import ImageResolutionCalculator
 from .nodes.image.image_metadata_io import (
-    ImagesLoadWithMetadata,
     ImagesLoadWithMetadataList,
     ImageLoadWithMetadata,
     ImageSaveWithMetadata
@@ -63,10 +62,7 @@ from .nodes.text.text_load_from_file import (
     TextLoadFromFile,
     TextLoadFromFileList
 )
-from .nodes.text.text_load_from_directory import (
-    TextLoadFromDirectory,
-    TextLoadFromDirectoryList
-)
+from .nodes.text.text_load_from_directory import TextLoadFromDirectoryList
 from .nodes.text.text_keyword_checker import TextKeywordChecker
 from .nodes.text.text_find_replace import TextFindAndReplace
 from .nodes.text.text_wrapper_batch import TextWrapperBatch
@@ -135,7 +131,6 @@ NODE_CLASS_MAPPINGS = {
     "ImageDesiredResolution": ImageDesiredResolution,
     "ImageResolutionCalculator": ImageResolutionCalculator,
 
-    "ImagesLoadWithMetadata": ImagesLoadWithMetadata,
     "ImagesLoadWithMetadataList": ImagesLoadWithMetadataList,
     "ImageLoadWithMetadata": ImageLoadWithMetadata,
     "ImageSaveWithMetadata": ImageSaveWithMetadata,
@@ -146,7 +141,6 @@ NODE_CLASS_MAPPINGS = {
     "TextSaveToFile": TextSaveToFile,
     "TextLoadFromFile": TextLoadFromFile,
     "TextLoadFromFileList": TextLoadFromFileList,
-    "TextLoadFromDirectory": TextLoadFromDirectory,
     "TextLoadFromDirectoryList": TextLoadFromDirectoryList,
     "TextKeywordChecker": TextKeywordChecker,
     "TextFindAndReplace": TextFindAndReplace,
@@ -211,19 +205,17 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "ImageDesiredResolution": "Image DesiredResolution",
     "ImageResolutionCalculator": "Image ResolutionCalculator",
 
-    "ImagesLoadWithMetadata": "Images LoadWithMetadata",
-    "ImagesLoadWithMetadataList": "Images LoadWithMetadata (List)",
-    "ImageLoadWithMetadata": "Image LoadWithMetadata",
-    "ImageSaveWithMetadata": "Image SaveWithMetadata",
+    "ImagesLoadWithMetadataList": "Load Image List",
+    "ImageLoadWithMetadata": "Load Image (Metadata)",
+    "ImageSaveWithMetadata": "Save Image (Metadata)",
 
     "FormatDatePath": "FormatDatePath",
     "FileSavePath": "FileSavePath",
 
-    "TextSaveToFile": "Text SaveToFile",
-    "TextLoadFromFile": "Text LoadFromFile",
+    "TextSaveToFile": "Save Text",
+    "TextLoadFromFile": "Load Text",
     "TextLoadFromFileList": "Text LoadFromFile (List)",
-    "TextLoadFromDirectory": "Text LoadFromDirectory",
-    "TextLoadFromDirectoryList": "Text LoadFromDirectory (List)",
+    "TextLoadFromDirectoryList": "Load Text List",
     "TextKeywordChecker": "Text KeywordChecker",
     "TextFindAndReplace": "Text FindAndReplace",
     "TextWrapperBatch": "Text WrapperBatch",

@@ -1,4 +1,4 @@
-"""Behaviour tests for the text directory loader nodes (Issue #11).
+"""Behaviour tests for the text directory loader node (Issue #11).
 
 Run from the repository root:
 
@@ -20,7 +20,7 @@ NODE_MAPPINGS, _ = load_registry()
 
 
 class TextDirectoryLoaderTest(unittest.TestCase):
-    """Shared fixtures for TextLoadFromDirectory and TextLoadFromDirectoryList."""
+    """Shared fixtures for the TextLoadFromDirectoryList node."""
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="stalkervr_text_dir_")
@@ -44,41 +44,6 @@ class TextDirectoryLoaderTest(unittest.TestCase):
         return NODE_MAPPINGS[node_name]().load_texts(**params)
 
 
-class LoadFromDirectoryTest(TextDirectoryLoaderTest):
-    """TextLoadFromDirectory: list outputs plus the new file_name output."""
-
-    def test_markdown_extension_is_offered_and_loaded(self):
-        widgets = NODE_MAPPINGS["TextLoadFromDirectory"].INPUT_TYPES()["required"]["extension"][0]
-        self.assertIn(".md", widgets)
-
-        texts, names = self.call("TextLoadFromDirectory", extension=".md")
-        self.assertEqual(names, ["02_beta.md"])
-        self.assertEqual(texts, ["# Beta\nmarkdown body\n--\nsecond block"])
-
-    def test_single_mode_returns_aligned_names(self):
-        texts, names = self.call("TextLoadFromDirectory")
-        self.assertEqual(texts, ["alpha one\n--\nalpha two", "gamma content"])
-        self.assertEqual(names, ["01_alpha.txt", "03_gamma.txt"])
-
-    def test_split_mode_repeats_source_name_per_item(self):
-        texts, names = self.call("TextLoadFromDirectory", mode="split")
-        self.assertEqual(texts, ["alpha one", "alpha two", "gamma content"])
-        self.assertEqual(names, ["01_alpha.txt", "01_alpha.txt", "03_gamma.txt"])
-
-    def test_output_contract_is_a_pair_of_lists(self):
-        node_cls = NODE_MAPPINGS["TextLoadFromDirectory"]
-        self.assertEqual(node_cls.RETURN_NAMES, ("text", "file_name"))
-        self.assertEqual(node_cls.RETURN_TYPES, ("STRING", "STRING"))
-        self.assertEqual(node_cls.OUTPUT_IS_LIST, (True, True))
-
-    def test_empty_directory_returns_two_empty_lists(self):
-        temp = tempfile.TemporaryDirectory(prefix="stalkervr_text_empty_")
-        self.addCleanup(temp.cleanup)
-
-        texts, names = self.call("TextLoadFromDirectory", directory_path=temp.name, extension=".md")
-        self.assertEqual((texts, names), ([], []))
-
-
 class LoadFromDirectoryListTest(TextDirectoryLoaderTest):
     """TextLoadFromDirectoryList: legacy list mode plus selection by index."""
 
@@ -100,6 +65,16 @@ class LoadFromDirectoryListTest(TextDirectoryLoaderTest):
         self.assertEqual(texts, "# Beta\nmarkdown body\n--\nsecond block")
         self.assertEqual(names, "02_beta.md")
         self.assertEqual(item_count, 1)
+
+    def test_markdown_extension_is_offered(self):
+        widgets = NODE_MAPPINGS["TextLoadFromDirectoryList"].INPUT_TYPES()["required"]["extension"][0]
+        self.assertIn(".md", widgets)
+
+    def test_split_mode_repeats_source_name_per_item(self):
+        texts, names, item_count = self.call("TextLoadFromDirectoryList", mode="split")
+        self.assertEqual(texts, ["alpha one", "alpha two", "gamma content"])
+        self.assertEqual(names, ["01_alpha.txt", "01_alpha.txt", "03_gamma.txt"])
+        self.assertEqual(item_count, len(texts))
 
     def test_index_applies_to_split_mode_items(self):
         texts, names, item_count = self.call("TextLoadFromDirectoryList", mode="split", index=1)
@@ -146,13 +121,6 @@ class LoadFromDirectoryListTest(TextDirectoryLoaderTest):
         self.assertEqual(content, "gamma content")
         self.assertEqual(name, "03_gamma.txt")
         self.assertEqual(item_count, 3)
-
-    def test_non_list_variant_is_untouched(self):
-        node_cls = NODE_MAPPINGS["TextLoadFromDirectory"]
-        self.assertEqual(node_cls.RETURN_NAMES, ("text", "file_name"))
-        self.assertEqual(node_cls.RETURN_TYPES, ("STRING", "STRING"))
-        self.assertEqual(node_cls.OUTPUT_IS_LIST, (True, True))
-        self.assertNotIn("index", node_cls.INPUT_TYPES().get("optional", {}))
 
 
 if __name__ == "__main__":

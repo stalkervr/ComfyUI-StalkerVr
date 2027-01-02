@@ -816,8 +816,8 @@ Crops and resizes images to match target aspect ratios for BiRefNet/WAN pipeline
 
 ---
 
-### 🔹 Images Load With Metadata
-Batch loads all supported images from a directory, extracting embedded metadata and alpha masks. Returns true lists for seamless pipeline iteration.
+### 🔹 Load Image List
+Batch loads all supported images from a directory, extracting embedded metadata and alpha masks. Data outputs are lists by default; an extra input selects a single entry and a counter reports the loaded size.
 
 #### ✨ Key Features
 - **Universal Format Support:** PNG, JPG, JPEG, WEBP, BMP, TIFF.
@@ -835,35 +835,25 @@ Batch loads all supported images from a directory, extracting embedded metadata 
 | `sort_by` | COMBO | `name`, `date`, or `none`. |
 | `max_images` | INT | Maximum number of images to load (`-1` for all). |
 | `extract_key` | STRING | Optional dot-notation key to extract separately (for example `text_encoder.positive`). |
+| `index` | INT | `0`-based entry to return. Keep `-1` to return every data output as a full list (default). |
 
 #### 📤 Outputs
 | Output | Type | Description |
 |--------|------|-------------|
-| `image` | IMAGE | List of image tensors `[B, H, W, C]`. |
-| `mask` | MASK | List of alpha masks or empty tensors. |
+| `image` | IMAGE | List of image tensors `[B, H, W, C]`, or one `[1, H, W, C]` tensor when `index >= 0`. |
+| `mask` | MASK | List of alpha masks or empty tensors, or one `[1, H, W]` mask when `index >= 0`. |
 | `metadata_json` | STRING | Full metadata JSON per image. |
 | `metadata_value` | STRING | Value resolved from `extract_key` at any depth; `dict`/`list` leaves are returned as JSON, a missing path gives an empty string. |
-
-#### 🔸 Variant: Images Load With Metadata (List)
-Same loading rules, but the data outputs pass one value instead of a list, so an extra input selects what is returned and a counter reports the loaded size.
-
-| Extra input | Type | Description |
-|-------------|------|-------------|
-| `index` | INT | `0`-based entry to return. Keep `-1` to return every data output as a full list (default, historical behaviour). |
-
-| Extra output | Type | Description |
-|--------------|------|-------------|
 | `item_count` | INT | Number of loaded images after `max_images` is applied. Same value in both modes, so it can drive loop `max_iteration`. |
 
 - `index = -1`: every data output is a list with one element per loaded image.
 - `index >= 0`: the data outputs carry the selected entry only — an image tensor `[1, H, W, C]`, its mask `[1, H, W]`, and both metadata strings.
 - `item_count` always reports the total number of loaded images, not the number of returned items.
 - `index = 0` on an empty or unreadable directory raises an error instead of returning empty output.
-- The non-`(List)` node above is unchanged: four list outputs and `OUTPUT_IS_LIST`.
 
 ---
 
-### 🔹 Image Load With Metadata
+### 🔹 Load Image (Metadata)
 Loads a single uploaded image with direct metadata extraction. Ensures data accuracy by reading directly from the file on every execution.
 
 #### ✨ Key Features
@@ -888,7 +878,7 @@ Loads a single uploaded image with direct metadata extraction. Ensures data accu
 
 ---
 
-### 🔹 Image Save With Metadata
+### 🔹 Save Image (Metadata)
 Saves images as PNG with embedded custom metadata, workflow data, and optional captions. No preview overhead; optimized for reliable batch archiving.
 
 #### ✨ Key Features
@@ -999,7 +989,7 @@ Constructs a structured absolute path for saving files based on project root, na
 
 ---
 
- ### 🔹 Text Save To File
+### 🔹 Save Text
 Saves text content to disk using a structured project-based path system. Supports both unique sequential file creation and single-file append mode with custom separators for logging and dataset building.
 
 #### ✨ Key Features
@@ -1031,7 +1021,7 @@ Saves text content to disk using a structured project-based path system. Support
 
 ---
 
-### 🔹 Text Load From File
+### 🔹 Load Text
 Reads text content from a specified file path. Supports splitting content into a list of strings based on a custom separator for batch processing workflows.
 
 #### ✨ Key Features
@@ -1054,8 +1044,8 @@ Reads text content from a specified file path. Supports splitting content into a
 
 ---
 
-### 🔹 Text Load From Directory
-Scans a directory for text files and loads their content. Offers two modes: reading each file as a separate entry or splitting all file contents into a single flat list of items.
+### 🔹 Load Text List
+Scans a directory for text files and loads their content. Offers two modes: reading each file as a separate entry or splitting all file contents into a single flat list of items. Outputs are lists by default; an extra input selects a single entry and a counter reports the loaded size.
 
 #### ✨ Key Features
 - **Directory Scanning:** Automatically finds all files with the selected extension in a target folder.
@@ -1074,22 +1064,13 @@ Scans a directory for text files and loads their content. Offers two modes: read
 | `mode` | COMBO | `single`: one string per file. `split`: split all content by separator. |
 | `sort_by` | COMBO | Sort files by `name` or `date`. |
 | `separator` | STRING | Delimiter used for splitting in `split` mode (Default: `\n--\n`). |
+| `index` | INT | `0`-based entry to return. Keep `-1` to return both outputs as full lists (default). |
 
 #### 📤 Outputs
 | Output | Type | Description |
 |--------|------|-------------|
-| `text` | STRING | List of loaded strings. Count depends on mode and file contents. |
-| `file_name` | STRING | Parallel list of source file names (repeated per item in `split` mode). |
-
-#### 🔸 Variant: Text LoadFromDirectory (List)
-The same loading rules, but every input is treated as a single value and the node has no `OUTPUT_IS_LIST`, so an extra input selects what is returned.
-
-| Extra input | Type | Description |
-|-------------|------|-------------|
-| `index` | INT | `0`-based entry to return. Keep `-1` to return both outputs as full lists (default, historical behaviour). |
-
-| Extra output | Type | Description |
-|--------------|------|-------------|
+| `text` | STRING | List of loaded strings, or one plain string when `index >= 0`. Count depends on mode and file contents. |
+| `file_name` | STRING | Parallel list of source file names (repeated per item in `split` mode), or one plain string when `index >= 0`. |
 | `item_count` | INT | Total number of loaded entries. Same value in both modes, so it can drive loop `max_iteration`. |
 
 - `index = -1`: both outputs are lists with one element per loaded entry.
@@ -1097,7 +1078,6 @@ The same loading rules, but every input is treated as a single value and the nod
 - The index counts loaded entries, so in `split` mode it addresses a separator-delimited part rather than a whole file.
 - An index outside the loaded range raises an error instead of returning empty output.
 - `item_count` always reports the total number of loaded entries, also when a single entry is selected by `index`.
-- The non-`(List)` node above is unchanged: two list outputs and `OUTPUT_IS_LIST`.
 
 ---
 
@@ -1486,7 +1466,7 @@ Isolated vision-language text generator using GGUF models via `llama-cpp-python`
 | Output | Type | Description |
 |--------|------|-------------|
 | `response` | STRING | Cleaned generated text response from the LLM. |
-| `metadata` | STRING | JSON string: `{"instructions": ..., "request": ..., "response": ...}` — ready for `Image Save With Metadata` or other embedders. |
+| `metadata` | STRING | JSON string: `{"instructions": ..., "request": ..., "response": ...}` — ready for `Save Image (Metadata)` or other embedders. |
 
 ---
 

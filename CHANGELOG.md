@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### 🗑️ Removed & Renamed - Node Cleanup (Issue #33)
+- **Removed nodes**: `Images LoadWithMetadata` (`ImagesLoadWithMetadata`) and `Text LoadFromDirectory` (`TextLoadFromDirectory`). The `(List)` variants keep the same loading rules, so graphs that used the removed nodes must be re-wired to **Load Image List** and **Load Text List**.
+- **Display name renames only**: the registered class keys stay unchanged, so saved workflows keep loading. `Images LoadWithMetadata (List)` → **Load Image List**, `Image LoadWithMetadata` → **Load Image (Metadata)**, `Image SaveWithMetadata` → **Save Image (Metadata)**, `Text LoadFromDirectory (List)` → **Load Text List**, `Text LoadFromFile` → **Load Text**, `Text SaveToFile` → **Save Text**.
+- **Shared implementation**: the duplicated batch-loading body lived in both image directory loaders; after the removal only `ImagesLoadWithMetadataList` implements it, together with the shared static metadata helpers.
+- **Logging config**: the `ImagesLoadWithMetadata` and `TextLoadFromDirectory` entries were removed from the `config/config.yaml` logging whitelist; a missing entry keeps that node's logging disabled, so behaviour is unchanged.
+- **Tests**: `tests/test_node_contract.py` asserts the new display names and that the removed nodes are absent from both registry tables. The behaviour cases of the removed nodes were dropped and their unique coverage (Markdown extension, `split`-mode name alignment, per-item nested `extract_key`) moved onto the `(List)` nodes.
+
 ### 🐛 Fixed - Metadata `extract_key` (Issue #32)
 - **Dot-notation in batch loaders**: `Images LoadWithMetadata` and `Images LoadWithMetadata (List)` resolved `extract_key` with a top-level dictionary lookup, so nested paths such as `text_encoder.positive` returned an empty string. Both nodes now walk the key path and return the nested value.
 - **One shared implementation**: the key resolution moved into `_extract_metadata_value_static()` and is used by all three image metadata nodes, including `Image LoadWithMetadata`, whose inline traversal behaved the same way before.
