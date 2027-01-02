@@ -127,6 +127,28 @@ Loads a text encoder from `models/text_encoders` the same way the standard **Loa
 
 ---
 
+### 🔹 Load VAE + Name
+Loads a VAE from `models/vae` the same way the standard **Load VAE** node does, and adds a second output containing the name of the loaded VAE so it can be reused by path, metadata and watermark nodes.
+
+#### ✨ Key Features
+- **Host-Identical Loading:** Reads the `vae` folder list, loads the state dict with the host torch loader and builds the VAE through the host `comfy.sd.VAE`, so loading behavior matches the standard node.
+- **VAE Name Output:** Returns the selected VAE name (as listed by ComfyUI, subfolders included) on a separate `STRING` output.
+- **Invalid File Detection:** Reuses the host validity check, so an empty or checkpoint-derived VAE raises an error instead of failing later in the sampling stage.
+- **Explicit Errors:** A missing VAE file raises an error instead of producing an empty output.
+
+#### 📥 Input Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `vae_name` | COMBO | VAE file from `models/vae/` (subfolders included). |
+
+#### 📤 Outputs
+| Output | Type | Description |
+|--------|------|-------------|
+| `vae` | VAE | Loaded VAE, compatible with any standard `VAE` input. |
+| `vae_name` | STRING | Name of the loaded VAE file exactly as selected in the dropdown. |
+
+---
+
 ### 🔹 Lora Select
 Selects a LoRA file and packs it with its strength parameter into a container object. Supports chaining via `prev_lora` input to build complex sequences of adapters without modifying the base model yet. Pure container builder — name tracking and logging are delegated to the apply nodes.
 
