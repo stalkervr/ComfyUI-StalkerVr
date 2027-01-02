@@ -45,6 +45,31 @@ def _parse_metadata_static(raw_metadata):
     return legacy_metadata
 
 
+def _extract_metadata_value_static(metadata, extract_key):
+    """
+    Resolves a dot-notation key inside parsed metadata and formats the result.
+
+    A missing path returns an empty string instead of raising, and dict/list
+    values are serialized so the metadata_value output always stays a STRING.
+    """
+    key = extract_key.strip() if isinstance(extract_key, str) else ""
+    if not key:
+        return ""
+
+    current = metadata
+    for part in key.split("."):
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        else:
+            return ""
+
+    if current is None:
+        return ""
+    if isinstance(current, (dict, list)):
+        return json.dumps(current, ensure_ascii=False, indent=2)
+    return str(current)
+
+
 def _smart_convert_value_static(value):
     if not isinstance(value, str): return value
     val = value.strip()
@@ -98,18 +123,7 @@ class ImageLoadWithMetadata:
             mask_tensor = torch.zeros((frame.size[1], frame.size[0]), dtype=torch.float32).unsqueeze(0)
 
         metadata_json = json.dumps(final_metadata, ensure_ascii=False, indent=2)
-        metadata_value = ""
-
-        if extract_key.strip():
-            current = final_metadata
-            for part in extract_key.strip().split("."):
-                if isinstance(current, dict) and part in current:
-                    current = current[part]
-                else:
-                    current = None
-                    break
-            if current is not None:
-                metadata_value = json.dumps(current, ensure_ascii=False, indent=2) if isinstance(current, (dict, list)) else str(current)
+        metadata_value = _extract_metadata_value_static(final_metadata, extract_key)
 
         log(LogEntry(node_class="ImageLoadWithMetadata", title="Loaded",
                      details={"File": image, "Size": f"{img.width}x{img.height}", "Mode": img.mode}))
@@ -185,7 +199,7 @@ class ImagesLoadWithMetadata:
                 metadata = self._parse_metadata(raw_meta)
                 meta_json_list.append(json.dumps(metadata, ensure_ascii=False, indent=2))
 
-                extracted = metadata.get(extract_key.strip(), "") if extract_key.strip() else ""
+                extracted = _extract_metadata_value_static(metadata, extract_key)
                 meta_val_list.append(extracted)
 
                 if 'A' in img.getbands():
@@ -295,7 +309,7 @@ class ImagesLoadWithMetadataList:
                 metadata = self._parse_metadata(raw_meta)
                 meta_json_list.append(json.dumps(metadata, ensure_ascii=False, indent=2))
 
-                extracted = metadata.get(extract_key.strip(), "") if extract_key.strip() else ""
+                extracted = _extract_metadata_value_static(metadata, extract_key)
                 meta_val_list.append(extracted)
 
                 if 'A' in img.getbands():

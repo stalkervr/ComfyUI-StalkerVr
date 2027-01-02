@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### 🐛 Fixed - Metadata `extract_key` (Issue #32)
+- **Dot-notation in batch loaders**: `Images LoadWithMetadata` and `Images LoadWithMetadata (List)` resolved `extract_key` with a top-level dictionary lookup, so nested paths such as `text_encoder.positive` returned an empty string. Both nodes now walk the key path and return the nested value.
+- **One shared implementation**: the key resolution moved into `_extract_metadata_value_static()` and is used by all three image metadata nodes, including `Image LoadWithMetadata`, whose inline traversal behaved the same way before.
+- **Output stays `STRING`**: resolved `dict`/`list` leaves are serialized to JSON and scalar values are converted to strings, instead of pushing raw Python objects into a `STRING` socket; a missing path returns an empty string and never raises.
+- **Tests**: added `tests/test_metadata_extract_key.py` covering the resolver (empty key, top level, nested, deeply nested, object/list leaves, missing paths, scalars, surrounding whitespace) and both batch loaders reading a `comfy_metadata` chunk from real PNG files in list and index modes.
+
 ### ✨ Added - Images Directory Loader (Issue #28)
 - **`item_count` output**: `Images LoadWithMetadata (List)` (`ImagesLoadWithMetadataList`) returns a fifth `INT` output with the number of loaded images after `max_images` is applied. Added at the end of `RETURN_TYPES`, so existing links keep working.
 - **`index` input**: the same node gained an optional `index` input. `-1` (default) keeps the previous list behaviour; `index >= 0` returns the image tensor, the mask and both metadata strings of a single entry. An out-of-range index raises an error instead of returning empty output.
