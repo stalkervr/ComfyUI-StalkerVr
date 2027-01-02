@@ -102,12 +102,12 @@ Loads a diffusion model from `models/diffusion_models` the same way the standard
 
 ---
 
-### 🔹 Load Text Encoder + Name
-Loads a text encoder from `models/text_encoders` the same way the standard **Load CLIP** node does, and adds a second output containing the name of the loaded encoder so it can be reused by path, metadata and watermark nodes.
+### 🔹 Load CLIP
+Loads a text encoder from `models/text_encoders` the same way the standard **Load CLIP** node does, and adds a second output containing the file name of the loaded encoder so it can be reused by path, metadata and watermark nodes. Registered as `TextEncoderLoader` under `🎯 Stalkervr/Loaders`, so the standard node stays available and both can be told apart in the node search.
 
 #### ✨ Key Features
 - **Host-Identical Loading:** Reads the `text_encoders` folder list and calls the same host loader with the host embeddings folders, so loading behavior matches the standard node.
-- **Encoder Name Output:** Returns the selected encoder name (as listed by ComfyUI, subfolders included) on a separate `STRING` output.
+- **Encoder Name Output:** Returns only the file name, without the folder part: selecting `qwen/qwen_3_4b.safetensors` outputs `qwen_3_4b.safetensors`.
 - **Version-Proof Type List:** The `type` options are read from the host `comfy.sd.CLIPType` enum at runtime, so new encoder types appear after a ComfyUI update without editing this node.
 - **Device Control:** `device` offers `default` and `cpu`, identical to the standard node (advanced widget).
 - **Explicit Errors:** A missing encoder file raises an error instead of producing an empty output.
@@ -123,7 +123,7 @@ Loads a text encoder from `models/text_encoders` the same way the standard **Loa
 | Output | Type | Description |
 |--------|------|-------------|
 | `clip` | CLIP | Loaded text encoder, compatible with any standard `CLIP` input. |
-| `clip_name` | STRING | Name of the loaded encoder file exactly as selected in the dropdown. |
+| `clip_name` | STRING | File name of the loaded encoder without the folder part (for example `qwen_3_4b.safetensors`). |
 
 ---
 

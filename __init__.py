@@ -170,7 +170,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
     "DiffusionModelLoader": "Load Diffusion Model",
 
-    "TextEncoderLoader": "Load Text Encoder + Name",
+    "TextEncoderLoader": "Load CLIP",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",
