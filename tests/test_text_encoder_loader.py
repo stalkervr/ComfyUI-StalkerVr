@@ -97,10 +97,20 @@ class TextEncoderLoaderBehaviorTest(unittest.TestCase):
         expected = host_folder_paths().get_folder_paths("embeddings")
         self.assertEqual(loader.call_args.kwargs["embedding_directory"], expected)
 
-    def test_name_output_matches_the_requested_encoder(self):
+    def test_name_output_is_the_file_name_without_the_folder_part(self):
         (clip, name), _resolver, loader = self.call()
-        self.assertEqual(name, ENCODER_NAME)
+        self.assertEqual(name, "umT5_wan_v1.1_12B.safetensors")
         self.assertIs(clip, loader.return_value)
+
+    def test_host_resolver_still_receives_the_folder_qualified_name(self):
+        encoder_name = "qwen/nested/qwen_3_4b.safetensors"
+        (clip, name), resolver, _loader = self.call(encoder_name=encoder_name)
+        resolver.assert_called_once_with("text_encoders", encoder_name)
+        self.assertEqual(name, "qwen_3_4b.safetensors")
+
+    def test_top_level_encoder_name_is_returned_unchanged(self):
+        (clip, name), _resolver, _loader = self.call(encoder_name="qwen_3_4b.safetensors")
+        self.assertEqual(name, "qwen_3_4b.safetensors")
 
     def test_encoder_type_is_mapped_to_the_host_enum(self):
         clip_type = host_clip_type()

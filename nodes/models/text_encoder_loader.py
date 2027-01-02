@@ -1,3 +1,5 @@
+import os
+
 import torch
 
 import comfy.sd
@@ -11,8 +13,8 @@ class TextEncoderLoader:
     Loads a text encoder (CLIP) from the ComfyUI text_encoders folder.
 
     Mirrors the host "Load CLIP" (CLIPLoader) node and adds a second output with
-    the name of the loaded encoder file, so the same name can be reused by path,
-    metadata and watermark nodes downstream.
+    the file name of the loaded encoder (folder part removed), so the same name
+    can be reused by path, metadata and watermark nodes downstream.
     """
 
     DEVICES = ["default", "cpu"]
@@ -38,7 +40,8 @@ class TextEncoderLoader:
     CATEGORY = f"{CATEGORY_PREFIX}/Loaders"
     DESCRIPTION = """
     Loads a text encoder from models/text_encoders exactly like the standard
-    Load CLIP node and additionally outputs the name of the loaded encoder file.
+    Load CLIP node and additionally outputs the file name of the loaded encoder
+    without its folder part.
     """
 
     def load_encoder(self, clip_name, type="stable_diffusion", device="default"):
@@ -55,4 +58,4 @@ class TextEncoderLoader:
             clip_type=clip_type,
             model_options=model_options,
         )
-        return (clip, clip_name)
+        return (clip, os.path.basename(clip_name))

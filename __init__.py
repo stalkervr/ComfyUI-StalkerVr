@@ -171,9 +171,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "LoraSelectBatch": "LoRA Select Batch",
     "LoraApplyModelOnly": "LoRA Apply Model Only",
 
-    "DiffusionModelLoader": "Load Diffusion Model + Name",
+    "DiffusionModelLoader": "Load Diffusion Model",
 
-    "TextEncoderLoader": "Load Text Encoder + Name",
+    "TextEncoderLoader": "Load CLIP",
 
     "VAEModelLoader": "Load VAE + Name",
 

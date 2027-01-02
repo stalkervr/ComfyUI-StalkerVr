@@ -1,3 +1,5 @@
+import os
+
 import torch
 
 import comfy.sd
@@ -11,8 +13,8 @@ class DiffusionModelLoader:
     Loads a diffusion model from the ComfyUI diffusion_models folder.
 
     Mirrors the host "Load Diffusion Model" (UNETLoader) node and adds a second
-    output with the name of the loaded model file, so the same name can be reused
-    by path, metadata and watermark nodes downstream.
+    output with the file name of the loaded model (folder part removed), so the
+    same name can be reused by path, metadata and watermark nodes downstream.
     """
 
     WEIGHT_DTYPES = ["default", "fp8_e4m3fn", "fp8_e4m3fn_fast", "fp8_e5m2"]
@@ -32,8 +34,8 @@ class DiffusionModelLoader:
     CATEGORY = f"{CATEGORY_PREFIX}/Loaders"
     DESCRIPTION = """
     Loads a diffusion model from models/diffusion_models exactly like the
-    standard Load Diffusion Model node and additionally outputs the name of
-    the loaded model file.
+    standard Load Diffusion Model node and additionally outputs the file name
+    of the loaded model without its folder part.
     """
 
     def load_model(self, unet_name, weight_dtype="default"):
@@ -48,4 +50,4 @@ class DiffusionModelLoader:
 
         unet_path = folder_paths.get_full_path_or_raise("diffusion_models", unet_name)
         model = comfy.sd.load_diffusion_model(unet_path, model_options=model_options)
-        return (model, unet_name)
+        return (model, os.path.basename(unet_name))
