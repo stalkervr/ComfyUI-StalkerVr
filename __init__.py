@@ -17,6 +17,8 @@ from .nodes.lora.lora_loader import (
     LoraApplyModelOnly
 )
 
+from .nodes.models.diffusion_model_loader import DiffusionModelLoader
+
 from .nodes.json.json_field_value_extractor import JsonFieldValueExtractor
 from .nodes.json.json_field_remover import JsonFieldRemover
 from .nodes.json.json_field_replace_extend import JsonFieldReplaceExtend
@@ -91,6 +93,8 @@ NODE_CLASS_MAPPINGS = {
     "LoraSelectBatch": LoraSelectBatch,
     "LoraApplyModelOnly": LoraApplyModelOnly,
 
+    "DiffusionModelLoader": DiffusionModelLoader,
+
     "Logger": Logger,
     "SwitchAny": SwitchAny,
     "CalculateFrameCount": CalculateFrameCount,
@@ -160,6 +164,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "LoraApply": "LoRA Apply",
     "LoraSelectBatch": "LoRA Select Batch",
     "LoraApplyModelOnly": "LoRA Apply Model Only",
+
+    "DiffusionModelLoader": "Load Diffusion Model + Name",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",

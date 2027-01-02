@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### ✨ Added - Diffusion Model Loader (Issue #18)
+- **Load Diffusion Model + Name** (`DiffusionModelLoader`, `🎯 Stalkervr/Loaders`): loads a model from `models/diffusion_models` through the host loader with the same `unet_name` / `weight_dtype` widgets as the standard **Load Diffusion Model** node, and adds a second `STRING` output `model_name` with the loaded file name.
+- **Tests**: added `tests/test_diffusion_model_loader.py` covering registration, output contract, the widget option set, `fp8` model options and the error raised for a missing model file.
+
 ### ✨ Added - Text Directory Loaders (Issue #11)
 - **Markdown support**: `Text LoadFromDirectory` and `Text LoadFromDirectory (List)` now also load `.md` files; the `extension` list is `.txt`, `.json`, `.info`, `.meta`, `.log`, `.md`.
 - **`file_name` output**: both nodes return a second `STRING` output with the source file name of every loaded item, aligned element by element with `text` (the name is repeated for each part in `split` mode). Added at the end of `RETURN_TYPES`, so existing links keep working.
