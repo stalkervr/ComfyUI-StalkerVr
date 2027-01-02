@@ -1071,10 +1071,16 @@ The same loading rules, but every input is treated as a single value and the nod
 |-------------|------|-------------|
 | `index` | INT | `0`-based entry to return. Keep `-1` to return both outputs as full lists (default, historical behaviour). |
 
+| Extra output | Type | Description |
+|--------------|------|-------------|
+| `item_count` | INT | Total number of loaded entries. Same value in both modes, so it can drive loop `max_iteration`. |
+
 - `index = -1`: both outputs are lists with one element per loaded entry.
 - `index >= 0`: both outputs are plain strings — content and file name of the selected entry.
 - The index counts loaded entries, so in `split` mode it addresses a separator-delimited part rather than a whole file.
 - An index outside the loaded range raises an error instead of returning empty output.
+- `item_count` always reports the total number of loaded entries, also when a single entry is selected by `index`.
+- The non-`(List)` node above is unchanged: two list outputs and `OUTPUT_IS_LIST`.
 
 ---
 

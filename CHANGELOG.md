@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### ✨ Added - Text Directory Loader (Issue #29)
+- **`item_count` output**: `Text LoadFromDirectory (List)` (`TextLoadFromDirectoryList`) returns a third `INT` output with the total number of loaded entries (files in `single` mode, separator-delimited parts in `split` mode). Added at the end of `RETURN_TYPES`, so existing links keep working.
+- **Behaviour**: `item_count` is the total in both modes, including when `index >= 0` returns a single entry, so it can be wired straight into a loop `max_iteration`.
+- **Non-`(List)` variant untouched**: `Text LoadFromDirectory` keeps two list outputs, `OUTPUT_IS_LIST` and no `index` input.
+- **Tests**: `tests/test_text_directory_loaders.py` extended with the new output contract, count versus list length, `split` and Markdown counts, the zero-count case, the total count with a selected index and the unchanged non-`(List)` variant.
+
 ### ✨ Added - VAE Loader (Issue #20)
 - **Load VAE** (`VAEModelLoader`, `🎯 Stalkervr/Loaders`): loads a VAE from `models/vae` with the host torch loader and the host VAE class, using the same `vae_name` widget as the standard **Load VAE** node, and adds a second `STRING` output `vae_name` with the file name of the loaded VAE (folder part removed, for example `flux/ae.safetensors` → `ae.safetensors`). The host invalid-VAE check is kept, so broken files fail immediately.
 - **Tests**: added `tests/test_vae_model_loader.py` covering registration, output contract, folder-driven file list, folder-qualified input versus file-name output, state dict and metadata forwarding, the invalid-VAE error and the error raised for a missing file.

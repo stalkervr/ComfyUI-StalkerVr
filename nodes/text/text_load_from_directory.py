@@ -171,8 +171,8 @@ class TextLoadFromDirectoryList:
             },
         }
 
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("text", "file_name")
+    RETURN_TYPES = ("STRING", "STRING", "INT")
+    RETURN_NAMES = ("text", "file_name", "item_count")
     FUNCTION = "load_texts"
     CATEGORY = f"{CATEGORY_PREFIX}/Text"
     # OUTPUT_IS_LIST is intentionally not set: this node passes one value per output,
@@ -183,16 +183,21 @@ class TextLoadFromDirectoryList:
         """
         Returns (contents, file_names) for every entry when index is negative,
         otherwise (content, file_name) of the single selected entry.
+
+        The third output is always the total number of loaded entries, which lets
+        the count drive loop iterations.
         """
         entries = _collect_entries(directory_path, extension, mode, sort_by, separator,
                                    node_class="TextLoadFromDirectoryList")
+        item_count = len(entries)
 
         if index is None or index < 0:
             return ([entry.content for entry in entries],
-                    [entry.file_name for entry in entries])
+                    [entry.file_name for entry in entries],
+                    item_count)
 
         if index >= len(entries):
             raise ValueError(f"Index {index} is out of range: {len(entries)} entries loaded from {directory_path}")
 
         entry = entries[index]
-        return (entry.content, entry.file_name)
+        return (entry.content, entry.file_name, item_count)
