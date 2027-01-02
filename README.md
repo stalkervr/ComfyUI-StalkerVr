@@ -834,7 +834,7 @@ Batch loads all supported images from a directory, extracting embedded metadata 
 | `directory_path` | STRING | Path to image directory. |
 | `sort_by` | COMBO | `name`, `date`, or `none`. |
 | `max_images` | INT | Maximum number of images to load (`-1` for all). |
-| `extract_key` | STRING | Optional dot-notation key to extract separately. |
+| `extract_key` | STRING | Optional dot-notation key to extract separately (for example `text_encoder.positive`). |
 
 #### 📤 Outputs
 | Output | Type | Description |
@@ -842,7 +842,24 @@ Batch loads all supported images from a directory, extracting embedded metadata 
 | `image` | IMAGE | List of image tensors `[B, H, W, C]`. |
 | `mask` | MASK | List of alpha masks or empty tensors. |
 | `metadata_json` | STRING | Full metadata JSON per image. |
-| `metadata_value` | STRING | Extracted value for `extract_key` (or empty). |
+| `metadata_value` | STRING | Value resolved from `extract_key` at any depth; `dict`/`list` leaves are returned as JSON, a missing path gives an empty string. |
+
+#### 🔸 Variant: Images Load With Metadata (List)
+Same loading rules, but the data outputs pass one value instead of a list, so an extra input selects what is returned and a counter reports the loaded size.
+
+| Extra input | Type | Description |
+|-------------|------|-------------|
+| `index` | INT | `0`-based entry to return. Keep `-1` to return every data output as a full list (default, historical behaviour). |
+
+| Extra output | Type | Description |
+|--------------|------|-------------|
+| `item_count` | INT | Number of loaded images after `max_images` is applied. Same value in both modes, so it can drive loop `max_iteration`. |
+
+- `index = -1`: every data output is a list with one element per loaded image.
+- `index >= 0`: the data outputs carry the selected entry only — an image tensor `[1, H, W, C]`, its mask `[1, H, W]`, and both metadata strings.
+- `item_count` always reports the total number of loaded images, not the number of returned items.
+- `index = 0` on an empty or unreadable directory raises an error instead of returning empty output.
+- The non-`(List)` node above is unchanged: four list outputs and `OUTPUT_IS_LIST`.
 
 ---
 
@@ -859,7 +876,7 @@ Loads a single uploaded image with direct metadata extraction. Ensures data accu
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `image` | COMBO | Dropdown of uploaded images in `input/` directory. |
-| `extract_key` | STRING | Optional dot-notation key to extract. |
+| `extract_key` | STRING | Optional dot-notation key to extract (for example `text_encoder.positive`). |
 
 #### 📤 Outputs
 | Output | Type | Description |
@@ -867,7 +884,7 @@ Loads a single uploaded image with direct metadata extraction. Ensures data accu
 | `image` | IMAGE | Loaded image tensor `[1, H, W, C]`. |
 | `mask` | MASK | Alpha channel mask or empty tensor. |
 | `metadata_json` | STRING | Complete metadata JSON. |
-| `metadata_value` | STRING | Extracted nested value or empty string. |
+| `metadata_value` | STRING | Value resolved from `extract_key` at any depth; JSON for `dict`/`list` leaves, empty string when the path is missing. |
 
 ---
 
