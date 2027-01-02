@@ -19,6 +19,7 @@ from .nodes.lora.lora_loader import (
 
 from .nodes.models.diffusion_model_loader import DiffusionModelLoader
 from .nodes.models.text_encoder_loader import TextEncoderLoader
+from .nodes.models.vae_model_loader import VAEModelLoader
 
 from .nodes.json.json_field_value_extractor import JsonFieldValueExtractor
 from .nodes.json.json_field_remover import JsonFieldRemover
@@ -98,6 +99,8 @@ NODE_CLASS_MAPPINGS = {
 
     "TextEncoderLoader": TextEncoderLoader,
 
+    "VAEModelLoader": VAEModelLoader,
+
     "Logger": Logger,
     "SwitchAny": SwitchAny,
     "CalculateFrameCount": CalculateFrameCount,
@@ -171,6 +174,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "DiffusionModelLoader": "Load Diffusion Model",
 
     "TextEncoderLoader": "Load CLIP",
+
+    "VAEModelLoader": "Load VAE",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",

@@ -32,6 +32,21 @@ installed for these checks.
 - Every node declares a non-empty `CATEGORY` starting with `CATEGORY_PREFIX`.
 - Every node class defined in an imported `nodes/` module is present in the registry.
 
+## Behavior tests
+
+Beside the contract checks above, single-node behavior tests exist. They call node
+methods directly with the host path resolver, host model loaders and the host
+torch loader replaced by `unittest.mock` objects, so no model files, GPU or
+network access are needed:
+
+- `test_text_directory_loaders.py` - text file and directory loaders.
+- `test_diffusion_model_loader.py` - diffusion model loader, `fp8` model options.
+- `test_text_encoder_loader.py` - text encoder loader, host enum mapping.
+- `test_vae_model_loader.py` - VAE loader, state dict and metadata handling.
+
+A behavior test is skipped (not silently passed) when the host API it exercises is
+replaced by a bootstrap stub in the current run.
+
 ## ComfyUI API fidelity
 
 `tests/comfy_bootstrap.py` loads the pack the same way the ComfyUI loader does

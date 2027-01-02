@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### ✨ Added - VAE Loader (Issue #20)
+- **Load VAE** (`VAEModelLoader`, `🎯 Stalkervr/Loaders`): loads a VAE from `models/vae` with the host torch loader and the host VAE class, using the same `vae_name` widget as the standard **Load VAE** node, and adds a second `STRING` output `vae_name` with the file name of the loaded VAE (folder part removed, for example `flux/ae.safetensors` → `ae.safetensors`). The host invalid-VAE check is kept, so broken files fail immediately.
+- **Tests**: added `tests/test_vae_model_loader.py` covering registration, output contract, folder-driven file list, folder-qualified input versus file-name output, state dict and metadata forwarding, the invalid-VAE error and the error raised for a missing file.
+
 ### ✨ Added - Text Encoder Loader (Issue #19)
 - **Load CLIP** (`TextEncoderLoader`, `🎯 Stalkervr/Loaders`): loads an encoder from `models/text_encoders` through the host CLIP loader with the same `clip_name` / `type` / `device` widgets as the standard **Load CLIP** node, and adds a second `STRING` output `clip_name` with the file name of the loaded encoder (folder part removed, for example `qwen/qwen_3_4b.safetensors` → `qwen_3_4b.safetensors`). The `type` option list is built at runtime from the host `comfy.sd.CLIPType` enum, so it follows ComfyUI updates.
 - **Tests**: added `tests/test_text_encoder_loader.py` covering registration, output contract, folder-driven model list, folder-qualified input versus file-name output, host enum alignment, encoder type mapping with host-like fallback, `cpu` device model options and the error raised for a missing encoder file.
