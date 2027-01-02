@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### ✨ Added - Text Encoder Loader (Issue #19)
+- **Load CLIP** (`TextEncoderLoader`, `🎯 Stalkervr/Loaders`): loads an encoder from `models/text_encoders` through the host CLIP loader with the same `clip_name` / `type` / `device` widgets as the standard **Load CLIP** node, and adds a second `STRING` output `clip_name` with the file name of the loaded encoder (folder part removed, for example `qwen/qwen_3_4b.safetensors` → `qwen_3_4b.safetensors`). The `type` option list is built at runtime from the host `comfy.sd.CLIPType` enum, so it follows ComfyUI updates.
+- **Tests**: added `tests/test_text_encoder_loader.py` covering registration, output contract, folder-driven model list, folder-qualified input versus file-name output, host enum alignment, encoder type mapping with host-like fallback, `cpu` device model options and the error raised for a missing encoder file.
+
 ### ✨ Added - Diffusion Model Loader (Issue #18)
 - **Load Diffusion Model** (`DiffusionModelLoader`, `🎯 Stalkervr/Loaders`): loads a model from `models/diffusion_models` through the host loader with the same `unet_name` / `weight_dtype` widgets as the standard **Load Diffusion Model** node, and adds a second `STRING` output `model_name` with the file name of the loaded model (folder part removed, for example `qwen/z_image_turbo_bf16.safetensors` → `z_image_turbo_bf16.safetensors`).
 - **Tests**: added `tests/test_diffusion_model_loader.py` covering registration, output contract, the widget option set, folder-qualified input versus file-name output, `fp8` model options and the error raised for a missing model file.

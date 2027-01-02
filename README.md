@@ -102,6 +102,31 @@ Loads a diffusion model from `models/diffusion_models` the same way the standard
 
 ---
 
+### 🔹 Load CLIP
+Loads a text encoder from `models/text_encoders` the same way the standard **Load CLIP** node does, and adds a second output containing the file name of the loaded encoder so it can be reused by path, metadata and watermark nodes. Registered as `TextEncoderLoader` under `🎯 Stalkervr/Loaders`, so the standard node stays available and both can be told apart in the node search.
+
+#### ✨ Key Features
+- **Host-Identical Loading:** Reads the `text_encoders` folder list and calls the same host loader with the host embeddings folders, so loading behavior matches the standard node.
+- **Encoder Name Output:** Returns only the file name, without the folder part: selecting `qwen/qwen_3_4b.safetensors` outputs `qwen_3_4b.safetensors`.
+- **Version-Proof Type List:** The `type` options are read from the host `comfy.sd.CLIPType` enum at runtime, so new encoder types appear after a ComfyUI update without editing this node.
+- **Device Control:** `device` offers `default` and `cpu`, identical to the standard node (advanced widget).
+- **Explicit Errors:** A missing encoder file raises an error instead of producing an empty output.
+
+#### 📥 Input Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `clip_name` | COMBO | Encoder file from `models/text_encoders/` (subfolders included). |
+| `type` | COMBO | Encoder family taken from the host enum: `stable_diffusion` (Default), `wan`, `qwen_image`, `flux2`, ... |
+| `device` | COMBO | `default` (Default) or `cpu`. Marked as an advanced widget. |
+
+#### 📤 Outputs
+| Output | Type | Description |
+|--------|------|-------------|
+| `clip` | CLIP | Loaded text encoder, compatible with any standard `CLIP` input. |
+| `clip_name` | STRING | File name of the loaded encoder without the folder part (for example `qwen_3_4b.safetensors`). |
+
+---
+
 ### 🔹 Lora Select
 Selects a LoRA file and packs it with its strength parameter into a container object. Supports chaining via `prev_lora` input to build complex sequences of adapters without modifying the base model yet. Pure container builder — name tracking and logging are delegated to the apply nodes.
 
