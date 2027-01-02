@@ -79,12 +79,12 @@ models/LLM/
 
 ---
 
-### 🔹 Load Diffusion Model + Name
-Loads a diffusion model from `models/diffusion_models` the same way the standard **Load Diffusion Model** node does, and adds a second output containing the name of the loaded model file so it can be reused by path, metadata and watermark nodes.
+### 🔹 Load Diffusion Model
+Loads a diffusion model from `models/diffusion_models` the same way the standard **Load Diffusion Model** node does, and adds a second output containing the file name of the loaded model so it can be reused by path, metadata and watermark nodes. Registered as `DiffusionModelLoader` under `🎯 Stalkervr/Loaders`, so the standard node stays available and both can be told apart in the node search.
 
 #### ✨ Key Features
 - **Host-Identical Loading:** Reads the model list from the ComfyUI `diffusion_models` folder and calls the same host loader, so loading and caching behavior match the standard node.
-- **Model Name Output:** Returns the selected model name (as listed by ComfyUI, subfolders included) on a separate `STRING` output.
+- **Model Name Output:** Returns only the file name, without the folder part: selecting `qwen/z_image_turbo_bf16.safetensors` outputs `z_image_turbo_bf16.safetensors`.
 - **Precision Control:** `weight_dtype` offers `default`, `fp8_e4m3fn`, `fp8_e4m3fn_fast` and `fp8_e5m2`, identical to the standard node (advanced widget).
 - **Explicit Errors:** A missing model file raises an error instead of producing an empty output.
 
@@ -98,7 +98,7 @@ Loads a diffusion model from `models/diffusion_models` the same way the standard
 | Output | Type | Description |
 |--------|------|-------------|
 | `model` | MODEL | Loaded diffusion model, compatible with any standard `MODEL` input. |
-| `model_name` | STRING | Name of the loaded model file exactly as selected in the dropdown. |
+| `model_name` | STRING | File name of the loaded model without the folder part (for example `z_image_turbo_bf16.safetensors`). |
 
 ---
 
