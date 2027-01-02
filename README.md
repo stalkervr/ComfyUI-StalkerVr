@@ -79,6 +79,29 @@ models/LLM/
 
 ---
 
+### 🔹 Load Diffusion Model
+Loads a diffusion model from `models/diffusion_models` the same way the standard **Load Diffusion Model** node does, and adds a second output containing the file name of the loaded model so it can be reused by path, metadata and watermark nodes. Registered as `DiffusionModelLoader` under `🎯 Stalkervr/Loaders`, so the standard node stays available and both can be told apart in the node search.
+
+#### ✨ Key Features
+- **Host-Identical Loading:** Reads the model list from the ComfyUI `diffusion_models` folder and calls the same host loader, so loading and caching behavior match the standard node.
+- **Model Name Output:** Returns only the file name, without the folder part: selecting `qwen/z_image_turbo_bf16.safetensors` outputs `z_image_turbo_bf16.safetensors`.
+- **Precision Control:** `weight_dtype` offers `default`, `fp8_e4m3fn`, `fp8_e4m3fn_fast` and `fp8_e5m2`, identical to the standard node (advanced widget).
+- **Explicit Errors:** A missing model file raises an error instead of producing an empty output.
+
+#### 📥 Input Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `unet_name` | COMBO | Diffusion model file from `models/diffusion_models/` (subfolders included). |
+| `weight_dtype` | COMBO | `default` (Default), `fp8_e4m3fn`, `fp8_e4m3fn_fast`, `fp8_e5m2`. Marked as an advanced widget. |
+
+#### 📤 Outputs
+| Output | Type | Description |
+|--------|------|-------------|
+| `model` | MODEL | Loaded diffusion model, compatible with any standard `MODEL` input. |
+| `model_name` | STRING | File name of the loaded model without the folder part (for example `z_image_turbo_bf16.safetensors`). |
+
+---
+
 ### 🔹 Lora Select
 Selects a LoRA file and packs it with its strength parameter into a container object. Supports chaining via `prev_lora` input to build complex sequences of adapters without modifying the base model yet. Pure container builder — name tracking and logging are delegated to the apply nodes.
 
