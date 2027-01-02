@@ -13,6 +13,10 @@ from ...common.constants import CATEGORY_PREFIX
 from ...common.logger import LogEntry, log
 
 
+# Sentinel index for the List variant: keep returning every loaded entry as lists.
+ALL_ENTRIES = -1
+
+
 def _extract_png_metadata_static(img):
     metadata = {}
     if hasattr(img, 'text') and isinstance(img.text, dict):
@@ -241,28 +245,35 @@ class ImagesLoadWithMetadataList:
             },
             "optional": {
                 "extract_key": ("STRING", {"default": "", "tooltip": "Extract specific metadata key"}),
+                "index": ("INT", {
+                    "default": ALL_ENTRIES,
+                    "min": ALL_ENTRIES,
+                    "step": 1,
+                    "tooltip": "0-based entry to return. Keep -1 to return every loaded entry as a list."
+                }),
             }
         }
 
-    RETURN_TYPES = ("IMAGE", "MASK", "STRING", "STRING")
-    RETURN_NAMES = ("image", "mask", "metadata_json", "metadata_value")
+    RETURN_TYPES = ("IMAGE", "MASK", "STRING", "STRING", "INT")
+    RETURN_NAMES = ("image", "mask", "metadata_json", "metadata_value", "item_count")
     FUNCTION = "load_images_with_metadata"
     CATEGORY = f"{CATEGORY_PREFIX}/Image"
     #OUTPUT_IS_LIST = (True, True, True, True)
 
-    def load_images_with_metadata(self, directory_path, sort_by="name", max_images=-1, extract_key=""):
+    def load_images_with_metadata(self, directory_path, sort_by="name", max_images=-1, extract_key="",
+                                  index=ALL_ENTRIES):
         directory_path = directory_path.strip()
         if not directory_path:
             raise ValueError("Directory path cannot be empty")
 
         directory = Path(directory_path)
         if not directory.exists():
-            return ([], [], [], [])
+            return self._finalize([], [], [], [], index, directory_path)
 
         supported_ext = {'.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tiff', '.tif'}
         image_files = [e for e in directory.iterdir() if e.is_file() and e.suffix.lower() in supported_ext]
         if not image_files:
-            return ([], [], [], [])
+            return self._finalize([], [], [], [], index, directory_path)
 
         if sort_by == "name":
             image_files.sort(key=lambda x: x.name)
@@ -303,7 +314,28 @@ class ImagesLoadWithMetadataList:
                              details={"File": file_path.name, "Error": str(e)}))
                 continue
 
-        return (image_list, mask_list, meta_json_list, meta_val_list)
+        return self._finalize(image_list, mask_list, meta_json_list, meta_val_list, index, directory_path)
+
+    def _finalize(self, image_list, mask_list, meta_json_list, meta_val_list, index, directory_path):
+        """
+        Applies the optional index selection and appends the item_count output.
+
+        index < 0 keeps the historical behaviour: every output is a list with one
+        element per loaded image. index >= 0 returns that single entry per output.
+        item_count is the number of loaded images in both modes, so it can drive
+        loop iterations.
+        """
+        item_count = len(image_list)
+
+        if index is None or index < 0:
+            return (image_list, mask_list, meta_json_list, meta_val_list, item_count)
+
+        if index >= item_count:
+            raise ValueError(
+                f"Index {index} is out of range: {item_count} images loaded from {directory_path}"
+            )
+
+        return (image_list[index], mask_list[index], meta_json_list[index], meta_val_list[index], item_count)
 
     def _extract_image_metadata(self, img):
         metadata = {}

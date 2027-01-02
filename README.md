@@ -844,6 +844,23 @@ Batch loads all supported images from a directory, extracting embedded metadata 
 | `metadata_json` | STRING | Full metadata JSON per image. |
 | `metadata_value` | STRING | Extracted value for `extract_key` (or empty). |
 
+#### 🔸 Variant: Images Load With Metadata (List)
+Same loading rules, but the data outputs pass one value instead of a list, so an extra input selects what is returned and a counter reports the loaded size.
+
+| Extra input | Type | Description |
+|-------------|------|-------------|
+| `index` | INT | `0`-based entry to return. Keep `-1` to return every data output as a full list (default, historical behaviour). |
+
+| Extra output | Type | Description |
+|--------------|------|-------------|
+| `item_count` | INT | Number of loaded images after `max_images` is applied. Same value in both modes, so it can drive loop `max_iteration`. |
+
+- `index = -1`: every data output is a list with one element per loaded image.
+- `index >= 0`: the data outputs carry the selected entry only — an image tensor `[1, H, W, C]`, its mask `[1, H, W]`, and both metadata strings.
+- `item_count` always reports the total number of loaded images, not the number of returned items.
+- `index = 0` on an empty or unreadable directory raises an error instead of returning empty output.
+- The non-`(List)` node above is unchanged: four list outputs and `OUTPUT_IS_LIST`.
+
 ---
 
 ### 🔹 Image Load With Metadata

@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+### ✨ Added - Images Directory Loader (Issue #28)
+- **`item_count` output**: `Images LoadWithMetadata (List)` (`ImagesLoadWithMetadataList`) returns a fifth `INT` output with the number of loaded images after `max_images` is applied. Added at the end of `RETURN_TYPES`, so existing links keep working.
+- **`index` input**: the same node gained an optional `index` input. `-1` (default) keeps the previous list behaviour; `index >= 0` returns the image tensor, the mask and both metadata strings of a single entry. An out-of-range index raises an error instead of returning empty output.
+- **Non-`(List)` variant untouched**: `Images LoadWithMetadata` keeps four list outputs, `OUTPUT_IS_LIST` and no `index` input.
+- **Tests**: added `tests/test_image_directory_loaders.py` covering the output contract, the optional `index` widget, list versus single-entry selection, sorted-entry selection by pixel value, mask handling for an alpha PNG, `item_count` with `max_images`, the empty-directory case, the out-of-range error and the unchanged non-`(List)` variant.
+
 ### ✨ Added - VAE Loader (Issue #20)
 - **Load VAE** (`VAEModelLoader`, `🎯 Stalkervr/Loaders`): loads a VAE from `models/vae` with the host torch loader and the host VAE class, using the same `vae_name` widget as the standard **Load VAE** node, and adds a second `STRING` output `vae_name` with the file name of the loaded VAE (folder part removed, for example `flux/ae.safetensors` → `ae.safetensors`). The host invalid-VAE check is kept, so broken files fail immediately.
 - **Tests**: added `tests/test_vae_model_loader.py` covering registration, output contract, folder-driven file list, folder-qualified input versus file-name output, state dict and metadata forwarding, the invalid-VAE error and the error raised for a missing file.
