@@ -18,6 +18,7 @@ from .nodes.lora.lora_loader import (
 )
 
 from .nodes.models.diffusion_model_loader import DiffusionModelLoader
+from .nodes.models.text_encoder_loader import TextEncoderLoader
 
 from .nodes.json.json_field_value_extractor import JsonFieldValueExtractor
 from .nodes.json.json_field_remover import JsonFieldRemover
@@ -95,6 +96,8 @@ NODE_CLASS_MAPPINGS = {
 
     "DiffusionModelLoader": DiffusionModelLoader,
 
+    "TextEncoderLoader": TextEncoderLoader,
+
     "Logger": Logger,
     "SwitchAny": SwitchAny,
     "CalculateFrameCount": CalculateFrameCount,
@@ -166,6 +169,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "LoraApplyModelOnly": "LoRA Apply Model Only",
 
     "DiffusionModelLoader": "Load Diffusion Model + Name",
+
+    "TextEncoderLoader": "Load Text Encoder + Name",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",
