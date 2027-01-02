@@ -96,8 +96,17 @@ class NodeContractTest(unittest.TestCase):
                 for section, values in spec.items():
                     if section == "hidden":
                         # ComfyUI declares hidden inputs as name -> hidden type name.
+                        # Legacy nodes use a plain string, V3 (io.ComfyNode) nodes use a
+                        # one-element tuple, which is what the host loop nodes produce.
                         self.assertIsInstance(values, dict, f"{name}: hidden must be a dict")
                         for widget_name, hidden_type in values.items():
+                            if isinstance(hidden_type, (tuple, list)):
+                                self.assertEqual(
+                                    len(hidden_type),
+                                    1,
+                                    f"{name}.hidden.{widget_name} must declare exactly one type name",
+                                )
+                                hidden_type = hidden_type[0]
                             self.assertIsInstance(
                                 hidden_type,
                                 str,

@@ -21,6 +21,11 @@ from .nodes.models.diffusion_model_loader import DiffusionModelLoader
 from .nodes.models.text_encoder_loader import TextEncoderLoader
 from .nodes.models.vae_model_loader import VAEModelLoader
 
+from .nodes.loop.generation_loop import (
+    GenerationLoopStart,
+    GenerationLoopEnd
+)
+
 from .nodes.json.json_field_value_extractor import JsonFieldValueExtractor
 from .nodes.json.json_field_remover import JsonFieldRemover
 from .nodes.json.json_field_replace_extend import JsonFieldReplaceExtend
@@ -101,6 +106,10 @@ NODE_CLASS_MAPPINGS = {
 
     "VAEModelLoader": VAEModelLoader,
 
+    "GenerationLoopStart": GenerationLoopStart,
+
+    "GenerationLoopEnd": GenerationLoopEnd,
+
     "Logger": Logger,
     "SwitchAny": SwitchAny,
     "CalculateFrameCount": CalculateFrameCount,
@@ -176,6 +185,10 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TextEncoderLoader": "Load CLIP",
 
     "VAEModelLoader": "Load VAE",
+
+    "GenerationLoopStart": "Generation Loop Start",
+
+    "GenerationLoopEnd": "Generation Loop End",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",
