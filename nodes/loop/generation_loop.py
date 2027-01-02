@@ -102,6 +102,11 @@ class GenerationLoopStart(io.ComfyNode):
     iteration by iteration, so every iteration is its own generation pass.
     Connect ``index`` to the ``index`` input of Text LoadFromDirectory (List) to
     feed one prompt file per iteration.
+
+    Only the nodes reachable from this node belong to the body. Anything that
+    does not depend on the loop (checkpoint loaders, empty latents, blank
+    images) runs once and is shared by every iteration, while the prompt
+    dependent chain, including preview and save nodes, runs once per iteration.
     """
 
     @classmethod
@@ -112,7 +117,8 @@ class GenerationLoopStart(io.ComfyNode):
             category=f"{CATEGORY_PREFIX}/Loop",
             description=(
                 "Runs the loop body the selected number of times, one iteration after "
-                "another. The index output selects the prompt entry in "
+                "another. Only nodes reachable from this node are duplicated per "
+                "iteration. The index output selects the prompt entry in "
                 "Text LoadFromDirectory (List)."
             ),
             loop_boundary="start",
@@ -231,9 +237,11 @@ class GenerationLoopEnd(io.ComfyNode):
     -----------------
     Closes a Generation Loop Start. Every branch of the loop body has to reach
     this node, which is what makes the iterations sequential instead of batched.
-    Connect the result of the body to ``output_value`` and enable ``accumulate``
-    to return one value per iteration; a save node downstream of this node then
-    receives every iteration result.
+    Put the per-iteration output nodes (Preview Image, Save Image) inside the
+    body and connect their outputs to the ``termination*`` inputs, so every
+    iteration is shown and written as soon as that iteration finishes.
+    ``output_value`` with ``accumulate`` collects the iterations and releases
+    them only after the last iteration, which is the batch-like timing.
     """
 
     @classmethod
@@ -243,7 +251,10 @@ class GenerationLoopEnd(io.ComfyNode):
         terminations = io.Autogrow.TemplatePrefix(
             io.AnyType.Input(
                 TERMINATION_PREFIX,
-                tooltip="Connect a preview or side-effect output that must execute on every iteration. Its value is not returned.",
+                tooltip=(
+                    "Connect a preview or save output placed inside the loop body so it runs on "
+                    "every iteration. Its value is not returned."
+                ),
             ),
             prefix=TERMINATION_PREFIX,
             min=0,
@@ -254,8 +265,9 @@ class GenerationLoopEnd(io.ComfyNode):
             display_name="Generation Loop End",
             category=f"{CATEGORY_PREFIX}/Loop",
             description=(
-                "Closes the generation loop. Returns the last iteration result, or every "
-                "iteration result when accumulate is enabled."
+                "Closes the generation loop. Per-iteration preview and save nodes belong "
+                "inside the body, wired to termination. Returns the last iteration result, "
+                "or every iteration result when accumulate is enabled."
             ),
             loop_boundary="end",
             is_input_list=True,
@@ -264,7 +276,11 @@ class GenerationLoopEnd(io.ComfyNode):
                     OUTPUT_VALUE_INPUT,
                     output_type,
                     optional=True,
-                    tooltip="Body result returned by this node, for example the decoded IMAGE of the iteration.",
+                    tooltip=(
+                        "Body result returned by this node, for example the decoded IMAGE of "
+                        "the iteration. It is released after the loop finishes, so per-iteration "
+                        "preview and save nodes belong inside the body."
+                    ),
                 ),
                 io.MatchType.Input(
                     NEXT_ITERATION_INPUT,
@@ -275,13 +291,20 @@ class GenerationLoopEnd(io.ComfyNode):
                 io.Boolean.Input(
                     "accumulate",
                     default=False,
-                    tooltip="Return output_value from every iteration; otherwise only the last iteration is returned.",
+                    tooltip=(
+                        "Return output_value from every iteration; otherwise only the last "
+                        "iteration is returned. Both are released after the loop finishes."
+                    ),
                 ),
                 io.Autogrow.Input(
                     "terminations",
                     template=terminations,
                     optional=True,
-                    tooltip="Outputs that must run on every iteration. Their values are not returned.",
+                    tooltip=(
+                        "Body outputs that must run on every iteration, for example Preview "
+                        "Image or Save Image placed inside the body. Their values are not "
+                        "returned, and the next iteration waits for them."
+                    ),
                 ),
             ],
             outputs=[
@@ -289,7 +312,10 @@ class GenerationLoopEnd(io.ComfyNode):
                     output_type,
                     id="outputs",
                     is_output_list=True,
-                    tooltip="The last iteration output_value, or every iteration value when accumulate is enabled.",
+                    tooltip=(
+                        "The last iteration output_value, or every iteration value when "
+                        "accumulate is enabled. Available only after the loop finished."
+                    ),
                 ),
             ],
             hidden=[io.Hidden.execution_list, io.Hidden.unique_id],

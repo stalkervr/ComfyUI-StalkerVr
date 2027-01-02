@@ -1083,11 +1083,22 @@ Opens a sequential generation loop. The part of the workflow between this node a
 
 #### ✨ Key Features
 - **Sequential iterations:** the loop body is expanded into one copy per iteration, and every copy waits for the result of the previous one, so each iteration is a separate generation pass.
+- **Body membership:** only the nodes reachable from this node belong to the body and are duplicated per iteration. Nodes that do not depend on the loop (checkpoint loaders, empty latents, blank images) run once and are reused by every iteration.
 - **Prompt by index:** the `index` output drives prompt selection — connect it to the `index` input of `Text LoadFromDirectory (List)` to take prompts from a folder one by one.
 - **Index offset:** `start_index` lets a run continue from any entry instead of starting at the first file.
 - **Loop bounds:** `is_first` / `is_last` mark the boundary iterations, for example to run post-processing only once.
 - **Nesting:** `parent_iteration` places this loop inside an outer one.
 - **Host loop engine:** expansion is delegated to the built-in ComfyUI loop mechanism, so the semantics match the standard **Start Loop** / **End Loop** pair (ComfyUI 0.50.0 or newer).
+
+#### ⏱ Timing rules
+| Node placement | When it runs |
+|----------------|--------------|
+| Reachable from `Generation Loop Start` | Once per iteration, inside that iteration. |
+| Reachable from `Generation Loop Start` **and** wired to `termination*` of the End node | Once per iteration, and the next iteration waits for it. |
+| Not reachable from `Generation Loop Start` | Once, outside the loop; the value is shared by all iterations. |
+| After `Generation Loop End` | Once, after the last iteration finished — batch-like timing. |
+
+**Preview Image** and **Save Image** must sit inside the loop to show and write each generation while the loop is still running.
 
 #### 📥 Input Parameters
 | Parameter | Type | Description |
@@ -1116,20 +1127,20 @@ Closes a `Generation Loop Start`. Every branch of the loop body has to reach thi
 | `output_value` | Any | Body result to return, usually the decoded `IMAGE` (or `LATENT`) of the iteration. |
 | `next_iteration_value` | Any | Optional. Value passed to the next iteration through the loop carried value. |
 | `accumulate` | BOOLEAN | `true`: return the value of every iteration. `false`: return only the last one. Default `false`. |
-| `terminations` | Any (multi) | Optional. Outputs that must run on every iteration; their values are not returned. |
+| `terminations` | Any (multi) | Optional. Outputs of body nodes that must run on every iteration — preview, save, log; their values are not returned, and the next iteration waits for them. |
 
 #### 📤 Outputs
 | Output | Type | Description |
 |--------|------|-------------|
-| `outputs` | same as `output_value` | The last iteration value, or one value per iteration when `accumulate` is enabled. |
+| `outputs` | same as `output_value` | The last iteration value, or one value per iteration when `accumulate` is enabled. Released only after the loop has finished. |
 
 #### 🔁 Recipe: one generation per prompt file
 1. Put `Text LoadFromDirectory (List)` inside the loop and connect `index` of `Generation Loop Start` to its `index` input; set `num_iterations` to the number of prompt files.
-2. Feed `text` into `CLIP Text Encode`, then through the sampler and `VAE Decode` — all inside the loop.
-3. Connect the decoded image to `output_value` of `Generation Loop End` and enable `accumulate`.
-4. Put **Save Image** after `Generation Loop End`, outside the loop: the generations run one by one, and the save node writes one file per iteration.
+2. Feed `text` into `CLIP Text Encode`, then through the sampler and `VAE Decode` — all inside the loop. Keep model loaders and empty latents outside the loop: they do not depend on the iteration, so they run once and every iteration reuses them.
+3. Put **Preview Image** and **Save Image** inside the loop, right after `VAE Decode`, and connect their image outputs to `termination0` and `termination1` of `Generation Loop End`. Each generation is then shown and written to disk before the next iteration starts.
+4. Optional: connect `file_name` of `Text LoadFromDirectory (List)` to `filename_prefix` of **Save Image** to get one file per prompt file instead of a single counter sequence.
 5. Optional: let the loop length follow the folder — take a second `Text LoadFromDirectory (List)` with `index = -1`, run its `text` output through `Any ListLength` and connect `count` to `num_iterations`.
-6. Optional: connect per-iteration side effects (preview, log) to `terminations` so they execute on every pass.
+6. Use `output_value` and `accumulate` only for work that has to happen after the loop: a node placed after `Generation Loop End` receives all iteration values at once, so a **Save Image** placed there writes everything only after the whole loop is finished.
 
 ---
 

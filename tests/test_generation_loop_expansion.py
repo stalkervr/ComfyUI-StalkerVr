@@ -24,6 +24,8 @@ END_NAME = "GenerationLoopEnd"
 BODY_LOADER = "LoopTestPromptLoader"
 BODY_STEP = "LoopTestGenerationStep"
 FINAL_OUTPUT = "LoopTestSaver"
+PER_ITERATION_OUTPUT = "LoopTestIterationOutput"
+SHARED_SOURCE = "LoopTestSharedSource"
 
 try:  # host graph classes; the web server is not needed and not imported
     import nodes as host_nodes
@@ -58,6 +60,8 @@ class GenerationLoopExpansionTest(unittest.TestCase):
             BODY_LOADER: _dummy_node(BODY_LOADER),
             BODY_STEP: _dummy_node(BODY_STEP),
             FINAL_OUTPUT: _dummy_node(FINAL_OUTPUT),
+            PER_ITERATION_OUTPUT: _dummy_node(PER_ITERATION_OUTPUT),
+            SHARED_SOURCE: _dummy_node(SHARED_SOURCE),
         }
         self._saved_registry = {name: host_nodes.NODE_CLASS_MAPPINGS.get(name) for name in registry}
         host_nodes.NODE_CLASS_MAPPINGS.update(registry)
@@ -108,6 +112,18 @@ class GenerationLoopExpansionTest(unittest.TestCase):
                   "inputs": {"prompt": ["2", 0], "is_first": ["1", 1], "is_last": ["1", 2]}},
             "4": {"class_type": END_NAME, "inputs": {"output_value": ["3", 0], "accumulate": accumulate}},
             "5": {"class_type": FINAL_OUTPUT, "inputs": {"images": ["4", 0]}},
+        }
+
+    def prompt_with_iteration_output(self, num_iterations):
+        """Preview/save style node placed inside the body and wired to termination0."""
+        return {
+            "1": {"class_type": START_NAME,
+                  "inputs": {"num_iterations": num_iterations, "start_index": 0}},
+            "2": {"class_type": BODY_LOADER, "inputs": {"directory_path": "/tmp", "index": ["1", 0]}},
+            "3": {"class_type": BODY_STEP, "inputs": {"prompt": ["2", 0]}},
+            "6": {"class_type": PER_ITERATION_OUTPUT, "inputs": {"images": ["3", 0]}},
+            "4": {"class_type": END_NAME,
+                  "inputs": {"output_value": ["2", 0], "accumulate": False, "termination0": ["6", 0]}},
         }
 
     def test_body_is_copied_once_per_iteration_with_the_requested_index(self):
@@ -195,6 +211,74 @@ class GenerationLoopExpansionTest(unittest.TestCase):
         self.assertEqual({info["class_type"] for info in result.expand.values()}, {"LoopResult"})
         self.assertEqual(result.result, (None, False, True))
         self.assertEqual(dynprompt.get_node("4"), {"class_type": END_NAME, "inputs": {"accumulate": True}})
+
+    def test_output_node_inside_the_body_is_copied_for_every_iteration(self):
+        # This placement is what makes every generation visible and saved while
+        # the loop is still running, instead of all at once after the last pass.
+        prompt = self.prompt_with_iteration_output(3)
+        _, _, _, result = self.expand(prompt, "1", "4", {"6"}, 3, 0)
+        self.assertIn("6", prompt["1"]["_loop_body"],
+                      "an output node reachable from the opening node must belong to the body")
+
+        copies = self.nodes_of_class(result.expand, PER_ITERATION_OUTPUT)
+        self.assertEqual(len(copies), 3, "the output node must run once per iteration")
+        steps = set(self.nodes_of_class(result.expand, BODY_STEP))
+        for info in copies.values():
+            self.assertIn(info["inputs"]["images"][0], steps,
+                          "every copy must consume the result of its own iteration")
+
+    def test_terminations_make_the_next_iteration_wait_for_the_output_node(self):
+        prompt = self.prompt_with_iteration_output(3)
+        _, _, _, result = self.expand(prompt, "1", "4", {"6"}, 3, 0)
+        expanded = result.expand
+        copies = set(self.nodes_of_class(expanded, PER_ITERATION_OUTPUT))
+        iterations = self.nodes_of_class(expanded, "LoopIteration")
+        progress = self.nodes_of_class(expanded, "LoopProgress")
+        self.assertEqual(len(progress), 3)
+
+        for info in progress.values():
+            dependencies = {value[0] for key, value in info["inputs"].items()
+                            if key.startswith("dependency")}
+            self.assertTrue(copies & dependencies,
+                            "every iteration must finish its output node before the next pass starts")
+
+        dependent = [info for info in iterations.values() if "dependency0" in info["inputs"]]
+        self.assertEqual(len(dependent), 2, "only the first iteration has no predecessor")
+        for info in dependent:
+            dependencies = {value[0] for key, value in info["inputs"].items()
+                            if key.startswith("dependency")}
+            self.assertTrue(copies & dependencies)
+
+    def test_termination_links_are_removed_from_the_closing_node(self):
+        prompt = self.prompt_with_iteration_output(2)
+        _, dynprompt, _, _ = self.expand(prompt, "1", "4", {"6"}, 2, 0)
+        self.assertEqual(
+            dynprompt.get_node("4"),
+            {"class_type": END_NAME, "inputs": {"accumulate": False}},
+            "output_value, next_iteration_value and termination links must be detached from the closer",
+        )
+
+    def test_output_node_after_the_closing_node_is_not_duplicated(self):
+        # Kept as a regression test for the reported symptom: a save node placed
+        # after the closing node is not duplicated, so nothing is written until
+        # every iteration has finished.
+        prompt = self.prompt_with_body(3, 0, True)
+        _, _, _, result = self.expand(prompt, "1", "4", {"5"}, 3, 0)
+        self.assertNotIn("5", prompt["1"]["_loop_body"])
+        self.assertEqual(self.nodes_of_class(result.expand, FINAL_OUTPUT), {})
+
+    def test_source_outside_the_body_is_shared_by_all_iterations(self):
+        prompt = self.prompt_with_iteration_output(3)
+        prompt["7"] = {"class_type": SHARED_SOURCE, "inputs": {"ckpt_name": "model.safetensors"}}
+        prompt["3"]["inputs"]["model"] = ["7", 0]
+        _, _, _, result = self.expand(prompt, "1", "4", {"6"}, 3, 0)
+        self.assertNotIn("7", prompt["1"]["_loop_body"],
+                         "a node that does not depend on the loop is not part of the body")
+        self.assertEqual(self.nodes_of_class(result.expand, SHARED_SOURCE), {},
+                         "a node outside the body must not be duplicated per iteration")
+        for info in self.nodes_of_class(result.expand, BODY_STEP).values():
+            self.assertEqual(info["inputs"]["model"], ["7", 0],
+                             "every iteration must read the single shared source result")
 
 
 if __name__ == "__main__":
