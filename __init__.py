@@ -175,7 +175,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 
     "TextEncoderLoader": "Load CLIP",
 
-    "VAEModelLoader": "Load VAE + Name",
+    "VAEModelLoader": "Load VAE",
 
     "Logger": "Logger",
     "SwitchAny": "SwitchAny",

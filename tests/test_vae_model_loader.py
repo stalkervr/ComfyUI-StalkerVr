@@ -99,10 +99,20 @@ class VAEModelLoaderBehaviorTest(unittest.TestCase):
                         NODE_MAPPINGS[NODE_NAME]().load_vae(VAE_NAME)
         self.assertIn("VAE is invalid", str(caught.exception))
 
-    def test_name_output_matches_the_requested_file(self):
+    def test_name_output_is_the_file_name_without_the_folder_part(self):
         (vae, name), _resolver, _torch_loader, vae_class = self.call()
-        self.assertEqual(name, VAE_NAME)
+        self.assertEqual(name, "ae.safetensors")
         self.assertIs(vae, vae_class.return_value)
+
+    def test_host_resolver_still_receives_the_folder_qualified_name(self):
+        vae_name = "flux2/nested/deep/ae.safetensors"
+        (vae, name), resolver, _torch_loader, _vae_class = self.call(vae_name=vae_name)
+        resolver.assert_called_once_with("vae", vae_name)
+        self.assertEqual(name, "ae.safetensors")
+
+    def test_top_level_vae_name_is_returned_unchanged(self):
+        (vae, name), _resolver, _torch_loader, _vae_class = self.call(vae_name="ae.safetensors")
+        self.assertEqual(name, "ae.safetensors")
 
     def test_missing_vae_file_raises_instead_of_returning_an_empty_output(self):
         torch_loader = mock.Mock(return_value=({}, None))

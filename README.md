@@ -127,12 +127,12 @@ Loads a text encoder from `models/text_encoders` the same way the standard **Loa
 
 ---
 
-### 🔹 Load VAE + Name
-Loads a VAE from `models/vae` the same way the standard **Load VAE** node does, and adds a second output containing the name of the loaded VAE so it can be reused by path, metadata and watermark nodes.
+### 🔹 Load VAE
+Loads a VAE from `models/vae` the same way the standard **Load VAE** node does, and adds a second output containing the file name of the loaded VAE so it can be reused by path, metadata and watermark nodes. Registered as `VAEModelLoader` under `🎯 Stalkervr/Loaders`, so the standard node stays available and both can be told apart in the node search.
 
 #### ✨ Key Features
 - **Host-Identical Loading:** Reads the `vae` folder list, loads the state dict with the host torch loader and builds the VAE through the host `comfy.sd.VAE`, so loading behavior matches the standard node.
-- **VAE Name Output:** Returns the selected VAE name (as listed by ComfyUI, subfolders included) on a separate `STRING` output.
+- **VAE Name Output:** Returns only the file name, without the folder part: selecting `flux/ae.safetensors` outputs `ae.safetensors`.
 - **Invalid File Detection:** Reuses the host validity check, so an empty or checkpoint-derived VAE raises an error instead of failing later in the sampling stage.
 - **Explicit Errors:** A missing VAE file raises an error instead of producing an empty output.
 
@@ -145,7 +145,7 @@ Loads a VAE from `models/vae` the same way the standard **Load VAE** node does, 
 | Output | Type | Description |
 |--------|------|-------------|
 | `vae` | VAE | Loaded VAE, compatible with any standard `VAE` input. |
-| `vae_name` | STRING | Name of the loaded VAE file exactly as selected in the dropdown. |
+| `vae_name` | STRING | File name of the loaded VAE without the folder part (for example `ae.safetensors`). |
 
 ---
 

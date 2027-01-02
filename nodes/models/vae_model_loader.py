@@ -1,3 +1,5 @@
+import os
+
 import comfy.sd
 import comfy.utils
 import folder_paths
@@ -10,8 +12,8 @@ class VAEModelLoader:
     Loads a VAE from the ComfyUI vae folder.
 
     Mirrors the host "Load VAE" (VAELoader) node for regular VAE files and adds a
-    second output with the name of the loaded VAE file, so the same name can be
-    reused by path, metadata and watermark nodes downstream.
+    second output with the file name of the loaded VAE (folder part removed), so
+    the same name can be reused by path, metadata and watermark nodes downstream.
     """
 
     @classmethod
@@ -28,7 +30,7 @@ class VAEModelLoader:
     CATEGORY = f"{CATEGORY_PREFIX}/Loaders"
     DESCRIPTION = """
     Loads a VAE from models/vae exactly like the standard Load VAE node and
-    additionally outputs the name of the loaded VAE file.
+    additionally outputs the file name of the loaded VAE without its folder part.
     """
 
     def load_vae(self, vae_name):
@@ -36,4 +38,4 @@ class VAEModelLoader:
         sd, metadata = comfy.utils.load_torch_file(vae_path, return_metadata=True)
         vae = comfy.sd.VAE(sd=sd, metadata=metadata)
         vae.throw_exception_if_invalid()
-        return (vae, vae_name)
+        return (vae, os.path.basename(vae_name))
