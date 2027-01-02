@@ -93,7 +93,7 @@ class ExtractValueHelperTest(unittest.TestCase):
 
 
 class BatchLoaderExtractKeyTest(unittest.TestCase):
-    """Both batch loaders must resolve the same nested key from real PNG files."""
+    """The batch loader must resolve nested keys from real PNG files item by item."""
 
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="stalkervr_metadata_")
@@ -105,8 +105,8 @@ class BatchLoaderExtractKeyTest(unittest.TestCase):
         second["text_encoder"] = {"positive": "a dog"}
         _write_metadata_png(self.directory / "02_second.png", second)
 
-    def test_non_list_variant_resolves_nested_key_per_item(self):
-        _, _, meta_json, meta_value = NODE_MAPPINGS["ImagesLoadWithMetadata"]().load_images_with_metadata(
+    def test_list_variant_resolves_nested_key_per_item(self):
+        _, _, meta_json, meta_value, _ = NODE_MAPPINGS["ImagesLoadWithMetadataList"]().load_images_with_metadata(
             directory_path=str(self.directory),
             sort_by="name",
             max_images=-1,

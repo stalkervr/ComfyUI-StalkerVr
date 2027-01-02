@@ -131,12 +131,6 @@ class ImagesLoadWithMetadataListTest(unittest.TestCase):
         self.assertEqual(item_count, 0)
         self.assertEqual((images, masks, meta_json, meta_value), ([], [], [], []))
 
-    def test_non_list_variant_is_untouched(self):
-        node_cls = NODE_MAPPINGS["ImagesLoadWithMetadata"]
-        self.assertEqual(node_cls.RETURN_NAMES, ("image", "mask", "metadata_json", "metadata_value"))
-        self.assertEqual(node_cls.OUTPUT_IS_LIST, (True, True, True, True))
-        self.assertNotIn("index", node_cls.INPUT_TYPES()["optional"])
-
 
 if __name__ == "__main__":
     unittest.main()

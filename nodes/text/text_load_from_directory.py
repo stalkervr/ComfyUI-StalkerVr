@@ -4,7 +4,7 @@ from typing import NamedTuple
 from ...common.constants import CATEGORY_PREFIX
 from ...common.logger import LogEntry, log
 
-# Extensions understood by the text directory loaders (.md enables Markdown files).
+# Extensions understood by the text directory loader (.md enables Markdown files).
 FILE_EXTENSIONS = [".txt", ".json", ".info", ".meta", ".log", ".md"]
 
 # Sentinel index: keep the historical behaviour of returning every loaded entry.
@@ -82,61 +82,13 @@ def _collect_entries(directory_path: str, extension: str, mode: str, sort_by: st
     return entries
 
 
-class TextLoadFromDirectory:
-    """
-    TextLoadFromDirectory
-    ---------------------
-    Loads every file with the selected extension from a directory. Returns a list
-    of contents and a parallel list of source file names.
-    """
-
-    @classmethod
-    def INPUT_TYPES(cls):
-        return {
-            "required": {
-                "directory_path": ("STRING", {
-                    "default": "",
-                    "tooltip": "Path to the directory containing text files"
-                }),
-                "extension": (FILE_EXTENSIONS, {"default": ".txt"}),
-                "mode": (["single", "split"], {
-                    "default": "single",
-                    "tooltip": "Single: one string per file. Split: divide all content by separator into a flat list."
-                }),
-                "sort_by": (["name", "date"], {
-                    "default": "name",
-                    "tooltip": "Sort order for processing files"
-                }),
-            },
-            "optional": {
-                "separator": ("STRING", {
-                    "default": "\n--\n",
-                    "tooltip": "Delimiter used to split text in 'split' mode"
-                }),
-            },
-        }
-
-    RETURN_TYPES = ("STRING", "STRING")
-    RETURN_NAMES = ("text", "file_name")
-    FUNCTION = "load_texts"
-    CATEGORY = f"{CATEGORY_PREFIX}/Text"
-    OUTPUT_IS_LIST = (True, True)
-
-    def load_texts(self, directory_path, extension, mode="single", sort_by="name", separator="\n--\n"):
-        """Returns (contents, file_names) where both lists share the same order and length."""
-        entries = _collect_entries(directory_path, extension, mode, sort_by, separator,
-                                   node_class="TextLoadFromDirectory")
-        return ([entry.content for entry in entries],
-                [entry.file_name for entry in entries])
-
-
 class TextLoadFromDirectoryList:
     """
     TextLoadFromDirectoryList
     -------------------------
-    Same loading rules as TextLoadFromDirectory, but every input is handled as a
-    single value. Without an index it returns the whole lists; with an index it
-    returns the content and the file name of one entry.
+    Loads every file with the selected extension from a directory. Every input is
+    handled as a single value. Without an index it returns the whole lists; with
+    an index it returns the content and the file name of one entry.
     """
 
     @classmethod

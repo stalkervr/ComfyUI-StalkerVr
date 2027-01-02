@@ -59,6 +59,33 @@ class RegistryTableTest(unittest.TestCase):
                 print(f"  - {entry}")
 
 
+class DisplayNameTest(unittest.TestCase):
+    """Issue #33: renames change display names only, class keys stay stable."""
+
+    RENAMED = {
+        "ImagesLoadWithMetadataList": "Load Image List",
+        "ImageLoadWithMetadata": "Load Image (Metadata)",
+        "ImageSaveWithMetadata": "Save Image (Metadata)",
+        "TextLoadFromDirectoryList": "Load Text List",
+        "TextLoadFromFile": "Load Text",
+        "TextSaveToFile": "Save Text",
+    }
+
+    REMOVED = ("ImagesLoadWithMetadata", "TextLoadFromDirectory")
+
+    def test_renamed_nodes_expose_the_new_display_names(self):
+        for node_name, display_name in self.RENAMED.items():
+            with self.subTest(node=node_name):
+                self.assertIn(node_name, NODE_MAPPINGS, f"{node_name} is no longer registered")
+                self.assertEqual(DISPLAY_MAPPINGS[node_name], display_name)
+
+    def test_removed_nodes_are_absent_from_both_tables(self):
+        for node_name in self.REMOVED:
+            with self.subTest(node=node_name):
+                self.assertNotIn(node_name, NODE_MAPPINGS)
+                self.assertNotIn(node_name, DISPLAY_MAPPINGS)
+
+
 class NodeContractTest(unittest.TestCase):
     """Every registered node must expose a valid ComfyUI interface."""
 

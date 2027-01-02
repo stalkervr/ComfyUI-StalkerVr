@@ -20,10 +20,8 @@ logging:
     LlamaPresetLoader: true
     ImageSaveWithMetadata: true
     ImagesLoadWithMetadataList: true
-    ImagesLoadWithMetadata: true
     ImageLoadWithMetadata: true
     TextSaveToFile: true
-    TextLoadFromDirectory: true
     TextLoadFromDirectoryList: true
     TextLoadFromFile: true
     TextLoadFromFileList: true
