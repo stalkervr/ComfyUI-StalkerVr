@@ -5,8 +5,8 @@
 - **Tests**: added `tests/test_text_encoder_loader.py` covering registration, output contract, folder-driven model list, host enum alignment, encoder type mapping with host-like fallback, `cpu` device model options and the error raised for a missing encoder file.
 
 ### ✨ Added - Diffusion Model Loader (Issue #18)
-- **Load Diffusion Model + Name** (`DiffusionModelLoader`, `🎯 Stalkervr/Loaders`): loads a model from `models/diffusion_models` through the host loader with the same `unet_name` / `weight_dtype` widgets as the standard **Load Diffusion Model** node, and adds a second `STRING` output `model_name` with the loaded file name.
-- **Tests**: added `tests/test_diffusion_model_loader.py` covering registration, output contract, the widget option set, `fp8` model options and the error raised for a missing model file.
+- **Load Diffusion Model** (`DiffusionModelLoader`, `🎯 Stalkervr/Loaders`): loads a model from `models/diffusion_models` through the host loader with the same `unet_name` / `weight_dtype` widgets as the standard **Load Diffusion Model** node, and adds a second `STRING` output `model_name` with the file name of the loaded model (folder part removed, for example `qwen/z_image_turbo_bf16.safetensors` → `z_image_turbo_bf16.safetensors`).
+- **Tests**: added `tests/test_diffusion_model_loader.py` covering registration, output contract, the widget option set, folder-qualified input versus file-name output, `fp8` model options and the error raised for a missing model file.
 
 ### ✨ Added - Text Directory Loaders (Issue #11)
 - **Markdown support**: `Text LoadFromDirectory` and `Text LoadFromDirectory (List)` now also load `.md` files; the `extension` list is `.txt`, `.json`, `.info`, `.meta`, `.log`, `.md`.

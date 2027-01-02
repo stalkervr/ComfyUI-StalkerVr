@@ -80,10 +80,19 @@ class DiffusionModelLoaderBehaviorTest(unittest.TestCase):
         resolver.assert_called_once_with("diffusion_models", MODEL_NAME)
         self.assertEqual(loader.call_args.args[0], RESOLVED_PATH)
 
-    def test_name_output_matches_the_requested_file(self):
+    def test_name_output_is_the_file_name_without_the_folder_part(self):
         (model, name), _resolver, loader = self.call()
-        self.assertEqual(name, MODEL_NAME)
+        self.assertEqual(name, "example.safetensors")
         self.assertIs(model, loader.return_value)
+
+    def test_host_resolver_still_receives_the_folder_qualified_name(self):
+        (model, name), resolver, _loader = self.call(model_name="flux2/nested/deep/z_image_turbo_bf16.safetensors")
+        resolver.assert_called_once_with("diffusion_models", "flux2/nested/deep/z_image_turbo_bf16.safetensors")
+        self.assertEqual(name, "z_image_turbo_bf16.safetensors")
+
+    def test_top_level_model_name_is_returned_unchanged(self):
+        (model, name), _resolver, _loader = self.call(model_name="z_image_turbo_bf16.safetensors")
+        self.assertEqual(name, "z_image_turbo_bf16.safetensors")
 
     def test_default_dtype_adds_no_model_options(self):
         (_, _), _resolver, loader = self.call()
