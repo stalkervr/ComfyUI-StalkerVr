@@ -1078,6 +1078,61 @@ The same loading rules, but every input is treated as a single value and the nod
 
 ---
 
+### 🔹 Generation Loop Start
+Opens a sequential generation loop. The part of the workflow between this node and `Generation Loop End` runs the selected number of times, one iteration after another — it is not processed as a batch. The iteration count lives on this node.
+
+#### ✨ Key Features
+- **Sequential iterations:** the loop body is expanded into one copy per iteration, and every copy waits for the result of the previous one, so each iteration is a separate generation pass.
+- **Prompt by index:** the `index` output drives prompt selection — connect it to the `index` input of `Text LoadFromDirectory (List)` to take prompts from a folder one by one.
+- **Index offset:** `start_index` lets a run continue from any entry instead of starting at the first file.
+- **Loop bounds:** `is_first` / `is_last` mark the boundary iterations, for example to run post-processing only once.
+- **Nesting:** `parent_iteration` places this loop inside an outer one.
+- **Host loop engine:** expansion is delegated to the built-in ComfyUI loop mechanism, so the semantics match the standard **Start Loop** / **End Loop** pair (ComfyUI 0.50.0 or newer).
+
+#### 📥 Input Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `num_iterations` | INT | Number of times the loop body runs. Default `4`, minimum `0`. |
+| `start_index` | INT | First value of the `index` output. Default `0`. |
+| `parent_iteration` | INT | Optional. Connect the `index` output of an outer `Generation Loop Start` to nest this loop inside it. |
+| `initial_iteration_value` | Any | Optional. Value exposed to the first iteration through the loop carried value. |
+| `cache_iterations` | BOOLEAN | Optional (advanced). Reuse unchanged iteration results instead of regenerating every iteration. Default `false`. |
+
+#### 📤 Outputs
+| Output | Type | Description |
+|--------|------|-------------|
+| `index` | INT | Iteration counter starting at `start_index`. Connect it to the `index` input of `Text LoadFromDirectory (List)`. |
+| `is_first` | BOOLEAN | `true` during the first iteration. |
+| `is_last` | BOOLEAN | `true` during the last iteration. |
+
+---
+
+### 🔹 Generation Loop End
+Closes a `Generation Loop Start`. Every branch of the loop body has to reach this node — that is what makes the iterations sequential, and a body that reaches an output node without passing this node is rejected by ComfyUI with a "Loop body is not closed" error.
+
+#### 📥 Input Parameters
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `output_value` | Any | Body result to return, usually the decoded `IMAGE` (or `LATENT`) of the iteration. |
+| `next_iteration_value` | Any | Optional. Value passed to the next iteration through the loop carried value. |
+| `accumulate` | BOOLEAN | `true`: return the value of every iteration. `false`: return only the last one. Default `false`. |
+| `terminations` | Any (multi) | Optional. Outputs that must run on every iteration; their values are not returned. |
+
+#### 📤 Outputs
+| Output | Type | Description |
+|--------|------|-------------|
+| `outputs` | same as `output_value` | The last iteration value, or one value per iteration when `accumulate` is enabled. |
+
+#### 🔁 Recipe: one generation per prompt file
+1. Put `Text LoadFromDirectory (List)` inside the loop and connect `index` of `Generation Loop Start` to its `index` input; set `num_iterations` to the number of prompt files.
+2. Feed `text` into `CLIP Text Encode`, then through the sampler and `VAE Decode` — all inside the loop.
+3. Connect the decoded image to `output_value` of `Generation Loop End` and enable `accumulate`.
+4. Put **Save Image** after `Generation Loop End`, outside the loop: the generations run one by one, and the save node writes one file per iteration.
+5. Optional: let the loop length follow the folder — take a second `Text LoadFromDirectory (List)` with `index = -1`, run its `text` output through `Any ListLength` and connect `count` to `num_iterations`.
+6. Optional: connect per-iteration side effects (preview, log) to `terminations` so they execute on every pass.
+
+---
+
 ### 🔹 Text Find And Replace
 Advanced text substitution tool that supports both simple string replacement and powerful Regular Expressions. Allows for batch processing of multiple find/replace pairs using a pipe (`|`) separator.
 
